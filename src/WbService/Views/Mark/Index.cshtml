@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "Data Matrix из PDF";
+}
+
+<h2>Загрузка PDF с Data Matrix</h2>
+
+<form id="pdfForm" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".pdf" />
+    <button type="submit">Загрузить</button>
+</form>
+
+<hr />
+<h3>Результаты:</h3>
+<ul id="result"></ul>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $("#pdfForm").on("submit", function (e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+
+            $.ajax({
+                url: "/Mark/UploadPdf",
+                type: "POST",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (codes) {
+                    $("#result").empty();
+                    if (codes.length === 0) {
+                        $("#result").append("<li>Ничего не найдено</li>");
+                    } else {
+                        codes.forEach(function (code) {
+                            $("#result").append("<li>" + code + "</li>");
+                        });
+                    }
+                },
+                error: function () {
+                    alert("Ошибка при обработке PDF.");
+                }
+            });
+        });
+    </script>
+}

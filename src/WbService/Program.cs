@@ -1,0 +1,60 @@
+using Fwb.Core.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using WbService.Infrastructure.Data;
+using WbService.Infrastructure.Services;
+using WbService.Workers;
+using WbService.Workers.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddControllersWithViews();
+
+// Swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// DB context
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Custom services
+builder.Services.AddScoped<WbImporter>();
+builder.Services.AddSingleton<IWbApiClient>(_ =>
+    new WbApiClient(builder.Configuration["Wb:Token"]));
+builder.Services.AddHostedService<WbSyncWorker>();
+
+// Настройка Kestrel перенесена после конфигурации builder
+if (!builder.Environment.IsDevelopment())
+{
+    var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+    builder.WebHost.ConfigureKestrel(options =>
+    {
+        options.ListenAnyIP(int.Parse(port));
+    });
+}
+
+var app = builder.Build();
+
+// Middlewares
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseAuthorization();
+
+// Swagger
+app.UseSwagger();
+app.UseSwaggerUI();
+
+// Endpoints
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();
