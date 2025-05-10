@@ -1,0 +1,235 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Проверка коробов WB</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        #barcodeInput {
+            max-width: 300px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        #statusPanel {
+            display: none;
+        }
+
+        .box-active-highlight {
+            border: 2px solid #0d6efd !important;
+            box-shadow: 0 0 8px rgba(13,110,253,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <h2 class="mb-3 text-center">Проверка коробов WB</h2>
+
+        <div class="mb-3 text-center">
+            <input type="text" id="barcodeInput" class="form-control mx-auto" placeholder="Сканируйте EAN-13 или DataMatrix" autofocus>
+            <button id="createBoxBtn" class="btn btn-primary mt-2">Создать короб</button>
+        </div>
+
+        <div id="statusPanel" class="alert alert-secondary text-center">
+            Сканируйте штрихкод короба
+        </div>
+        <div id="errorMessage" class="alert alert-danger d-none text-center"></div>
+        <div id="boxesContainer"></div>
+    </div>
+
+    <script>
+        const shipmentId = new URLSearchParams(window.location.search).get("shipmentId");
+        let currentBoxId = null;
+        let currentBoxName = null;
+        let currentBarCode = null;
+        let allBoxes = [];
+
+        function updateActiveBoxDisplay() {
+            $('.box-card').removeClass('box-active-highlight');
+            if (currentBoxId !== null) {
+                $(`.box-card[data-boxid="${currentBoxId}"]`).addClass('box-active-highlight');
+            }
+        }
+
+        function renderBoxes(data) {
+            allBoxes = data;
+            const container = $('#boxesContainer');
+            container.empty();
+
+            data.forEach(box => {
+                const boxHtml = $(`
+                    <div class="card mb-3 shadow-sm box-card" data-boxid="${box.id}">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Коробка #${box.name}</strong>
+                                <span class="text-muted ms-3" style="font-size: 0.875rem;">${box.date || 'не указана'}</span>
+                            </div>
+                            <div>
+                                <span class="me-3">${box.items.length} товаров</span>
+                                <button class="btn btn-sm btn-outline-danger delete-box" data-boxid="${box.id}" title="Удалить коробку">x</button>
+                            </div>
+                        </div>
+                        <table class="table mb-0 table-striped">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Штрихкод</th>
+                                <th>DataMatrix</th>
+                                <th>Дата и время</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            ${box.items.map(item => `
+                                <tr>
+                                    <td>${item.barCode}</td>
+                                    <td>${item.dataMatrix}</td>
+                                    <td>${item.date}</td>
+                                    <td><button class="btn btn-sm btn-outline-danger delete-code" data-boxid="${box.id}" data-code="${item.dataMatrix}" title="Удалить">x</button></td>
+                                </tr>
+                            `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `);
+                container.append(boxHtml);
+            });
+
+            updateActiveBoxDisplay();
+        }
+
+        function getBoxes(callback) {
+            $.ajax({
+                url: `/ShipmentCheck/Get?shipmentId=${shipmentId}`,
+                method: 'GET',
+                success: function (data) {
+                    renderBoxes(data);
+                    if (callback) callback();
+                },
+                error: function () {
+                    $('#statusPanel').removeClass('alert-secondary').addClass('alert-danger').text('Ошибка при загрузке данных').fadeIn();
+                }
+            });
+        }
+
+        function addCode(barCode, dataMatrix, boxId) {
+            $.ajax({
+                url: `/ShipmentCheck/Add?shipmentId=${shipmentId}&boxId=${boxId}`,
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ barCode, dataMatrix }),
+                success: function () {
+                    $('#errorMessage').addClass('d-none').text("");
+                    $('#statusPanel').removeClass('alert-danger').addClass('alert-secondary').fadeOut();
+                    getBoxes();
+                },
+                error: function (xhr) {
+                    const msg = xhr.responseJSON?.error || 'Ошибка при добавлении кода';
+                    $('#statusPanel').removeClass('alert-secondary').addClass('alert-danger').text(msg).fadeIn();
+                }
+            });
+        }
+
+        function ensureBoxExistsByName(boxName, onReady) {
+            const found = allBoxes.find(b => b.name.toLowerCase() === boxName.toLowerCase());
+            if (found) {
+                currentBoxId = found.id;
+                currentBoxName = found.name;
+                onReady();
+            } else {
+                $.ajax({
+                    url: `/ShipmentCheck/CreateBox?shipmentId=${shipmentId}&name=${encodeURIComponent(boxName)}`,
+                    method: 'POST',
+                    success: function () {
+                        getBoxes(() => {
+                            const created = allBoxes.find(b => b.name.toLowerCase() === boxName.toLowerCase());
+                            if (created) {
+                                currentBoxId = created.id;
+                                currentBoxName = created.name;
+                            }
+                            onReady();
+                        });
+                    },
+                    error: function () {
+                        $('#statusPanel').removeClass('alert-secondary').addClass('alert-danger').text('Ошибка при создании нового короба');
+                    }
+                });
+            }
+        }
+
+        $(document).ready(function () {
+            if (!shipmentId) {
+                $('#statusPanel').removeClass('alert-secondary').addClass('alert-danger').text('shipmentId отсутствует в URL');
+                return;
+            }
+
+            getBoxes();
+
+            $('#barcodeInput').on('keypress', function (e) {
+                if (e.which === 13) {
+                    const code = $(this).val().trim();
+                    $(this).val("");
+
+                    const upper = code.toUpperCase();
+                    if (upper.startsWith("WB_") || upper.startsWith("BOX-")) {
+                        ensureBoxExistsByName(code, () => {
+                            $('#statusPanel').text("Переключено на короб: " + currentBoxName);
+                            updateActiveBoxDisplay();
+                        });
+                        return;
+                    }
+
+                    if (!currentBoxId) {
+                        $('#statusPanel').removeClass('alert-danger').addClass('alert-warning')
+                            .text('Сначала отсканируйте штрихкод короба').fadeIn();
+                        return;
+                    }
+
+                    if (!currentBarCode) {
+                        currentBarCode = code;
+                        $('#statusPanel').removeClass('alert-danger').addClass('alert-secondary').fadeIn()
+                            .text("Считан EAN-13. Ожидаем DataMatrix...");
+                    } else {
+                        const dataMatrix = code;
+                        $('#statusPanel').removeClass('alert-danger').addClass('alert-secondary').text("Отправка данных...");
+                        addCode(currentBarCode, dataMatrix, currentBoxId);
+                        currentBarCode = null;
+                        updateActiveBoxDisplay();
+                    }
+                }
+            });
+
+            $('#createBoxBtn').on('click', function () {
+                const newBoxName = prompt("Введите имя нового короба (например, WB_123456):");
+                if (newBoxName) {
+                    ensureBoxExistsByName(newBoxName.trim(), () => {
+                        $('#statusPanel').text("Создан и выбран короб: " + currentBoxName);
+                        updateActiveBoxDisplay();
+                    });
+                }
+            });
+
+            $('#boxesContainer').on('click', '.delete-box', function () {
+                const boxId = $(this).data('boxid');
+                $.ajax({
+                    url: `/ShipmentCheck/DeleteBox?shipmentId=${shipmentId}&boxId=${boxId}`,
+                    method: 'DELETE',
+                    success: getBoxes,
+                    error: () => alert('Ошибка удаления коробки')
+                });
+            });
+
+            $('#boxesContainer').on('click', '.delete-code', function () {
+                const boxId = $(this).data('boxid');
+                const code = $(this).data('code');
+                $.ajax({
+                    url: `/ShipmentCheck/DeleteCode?shipmentId=${shipmentId}&boxId=${boxId}&code=${code}`,
+                    method: 'DELETE',
+                    success: getBoxes,
+                    error: () => alert('Ошибка удаления кода')
+                });
+            });
+        });
+    </script>
+</body>
+</html>

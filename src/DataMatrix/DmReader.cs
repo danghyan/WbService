@@ -8,7 +8,6 @@ using Aspose.BarCode;
 using Aspose.BarCode.BarCodeRecognition;
 using SkiaSharp;
 using ZXing.SkiaSharp;
-using Dynamsoft.Barcode;
 
 namespace DataMatrix;
 
@@ -76,6 +75,5 @@ public static class DmReader
         return result?.Text;
         
         
-        BarcodeReader.InitLicense("ВСТАВЬ_СЮДА_СВОЙ_ЛИЦЕНЗИОННЫЙ_КЛЮЧ");
     }
 }

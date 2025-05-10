@@ -1,9 +1,12 @@
 using Fwb.Core.Interfaces;
+using Marking.Interfaces;
+using Marking.Models;
+using Marking.Services;
 using Microsoft.EntityFrameworkCore;
+using WbService.Application.Interfaces;
+using WbService.Application.Services;
 using WbService.Infrastructure.Data;
 using WbService.Infrastructure.Services;
-using WbService.Workers;
-using WbService.Workers.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,11 +21,16 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Сервисы
+builder.Services.AddScoped<IShipmentService, ShipmentService>();
+builder.Services.AddScoped<IBoxItemService, BoxItemService>();
+
+
 // Custom services
-builder.Services.AddScoped<WbImporter>();
+//builder.Services.AddScoped<WbImporter>();
 builder.Services.AddSingleton<IWbApiClient>(_ =>
     new WbApiClient(builder.Configuration["Wb:Token"]));
-builder.Services.AddHostedService<WbSyncWorker>();
+//builder.Services.AddHostedService<WbSyncWorker>();
 
 // Настройка Kestrel перенесена после конфигурации builder
 if (!builder.Environment.IsDevelopment())

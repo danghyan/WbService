@@ -28,6 +28,8 @@
 
     <ItemGroup>
       <ProjectReference Include="..\DataMatrix\DataMatrix.csproj" />
+      <ProjectReference Include="..\Marking\Marking.csproj" />
+      <ProjectReference Include="..\WbService.Application\WbService.Application.csproj" />
       <ProjectReference Include="..\WbService.Core\WbService.Core.csproj" />
       <ProjectReference Include="..\WbService.Workers\WbService.Workers.csproj" />
     </ItemGroup>
