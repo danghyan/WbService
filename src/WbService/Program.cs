@@ -21,7 +21,7 @@ builder.Services.AddSwaggerGen();
 
 // DB context
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration["DefaultConnection"]));
 
 // Сервисы
 builder.Services.AddScoped<IShipmentService, ShipmentService>();
@@ -31,7 +31,7 @@ builder.Services.AddScoped<IBoxItemService, BoxItemService>();
 //Custom services
 builder.Services.AddScoped<WbImporter>();
 builder.Services.AddSingleton<IWbApiClient>(_ =>
-    new WbApiClient(builder.Configuration["Wb:Token"]));
+    new WbApiClient(builder.Configuration["WbToken"]));
 builder.Services.AddHostedService<WbSyncWorker>();
 
 // Настройка Kestrel перенесена после конфигурации builder
