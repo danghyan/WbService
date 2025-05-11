@@ -6,7 +6,7 @@ WORKDIR /src
 COPY . .
 
 # Публикуем проект
-RUN dotnet publish FwbService/FwbService.csproj -c Release -o /app/publish
+RUN dotnet publish WbService/WbService.csproj -c Release -o /app/publish
 
 # Финальный образ
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
