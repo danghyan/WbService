@@ -25,19 +25,16 @@
 <body>
     <div class="container py-4">
         <h2 class="mb-3 text-center">Проверка коробов WB</h2>
-
-        <div class="mb-3 text-center">
-            <input type="text" id="barcodeInput" class="form-control mx-auto" placeholder="Сканируйте EAN-13 или DataMatrix" autofocus>
-            <button id="createBoxBtn" class="btn btn-primary mt-2">Создать короб</button>
+        <div class="mb-3 d-flex justify-content-center align-items-center gap-2">
+            <input type="text" id="barcodeInput" class="form-control" style="max-width: 300px;" placeholder="Сканируйте EAN-13 или DataMatrix" autofocus>
+            <button id="createBoxBtn" class="btn btn-secondary">Создать короб</button>
         </div>
-
         <div id="statusPanel" class="alert alert-secondary text-center">
             Сканируйте штрихкод короба
         </div>
         <div id="errorMessage" class="alert alert-danger d-none text-center"></div>
         <div id="boxesContainer"></div>
     </div>
-
     <script>
         const shipmentId = new URLSearchParams(window.location.search).get("shipmentId");
         let currentBoxId = null;
@@ -56,7 +53,6 @@
             allBoxes = data;
             const container = $('#boxesContainer');
             container.empty();
-
             data.forEach(box => {
                 const boxHtml = $(`
                     <div class="card mb-3 shadow-sm box-card" data-boxid="${box.id}">
@@ -72,29 +68,30 @@
                         </div>
                         <table class="table mb-0 table-striped">
                             <thead class="table-light">
-                            <tr>
-                                <th>Штрихкод</th>
-                                <th>DataMatrix</th>
-                                <th>Дата и время</th>
-                                <th></th>
-                            </tr>
+                                <tr>
+                                    <th>Штрихкод</th>
+                                    <th>DataMatrix</th>
+                                    <th>Дата и время</th>
+                                    <th></th>
+                                </tr>
                             </thead>
                             <tbody>
-                            ${box.items.map(item => `
-                                <tr>
-                                    <td>${item.barCode}</td>
-                                    <td>${item.dataMatrix}</td>
-                                    <td>${item.date}</td>
-                                    <td><button class="btn btn-sm btn-outline-danger delete-code" data-boxid="${box.id}" data-code="${item.dataMatrix}" title="Удалить">x</button></td>
-                                </tr>
-                            `).join('')}
+                                ${box.items.map(item => `
+                                    <tr>
+                                        <td>${item.name}</td>
+                                        <td>${item.size}</td>
+                                        <td>${item.barCode}</td>
+                                        <td>${item.dataMatrix}</td>
+                                        <td>${item.date}</td>
+                                        <td><button class="btn btn-sm btn-outline-danger delete-code" data-boxid="${box.id}" data-code="${item.dataMatrix}" title="Удалить">x</button></td>
+                                    </tr>
+                                `).join('')}
                             </tbody>
                         </table>
                     </div>
                 `);
                 container.append(boxHtml);
             });
-
             updateActiveBoxDisplay();
         }
 
@@ -169,7 +166,6 @@
                 if (e.which === 13) {
                     const code = $(this).val().trim();
                     $(this).val("");
-
                     const upper = code.toUpperCase();
                     if (upper.startsWith("WB_") || upper.startsWith("BOX-")) {
                         ensureBoxExistsByName(code, () => {
@@ -178,13 +174,11 @@
                         });
                         return;
                     }
-
                     if (!currentBoxId) {
                         $('#statusPanel').removeClass('alert-danger').addClass('alert-warning')
                             .text('Сначала отсканируйте штрихкод короба').fadeIn();
                         return;
                     }
-
                     if (!currentBarCode) {
                         currentBarCode = code;
                         $('#statusPanel').removeClass('alert-danger').addClass('alert-secondary').fadeIn()

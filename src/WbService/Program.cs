@@ -7,6 +7,8 @@ using WbService.Application.Interfaces;
 using WbService.Application.Services;
 using WbService.Infrastructure.Data;
 using WbService.Infrastructure.Services;
+using WbService.Workers;
+using WbService.Workers.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,11 +28,11 @@ builder.Services.AddScoped<IShipmentService, ShipmentService>();
 builder.Services.AddScoped<IBoxItemService, BoxItemService>();
 
 
-// Custom services
-//builder.Services.AddScoped<WbImporter>();
+//Custom services
+builder.Services.AddScoped<WbImporter>();
 builder.Services.AddSingleton<IWbApiClient>(_ =>
     new WbApiClient(builder.Configuration["Wb:Token"]));
-//builder.Services.AddHostedService<WbSyncWorker>();
+builder.Services.AddHostedService<WbSyncWorker>();
 
 // Настройка Kestrel перенесена после конфигурации builder
 if (!builder.Environment.IsDevelopment())
@@ -63,6 +65,6 @@ app.UseSwaggerUI();
 // Endpoints
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Sales}/{action=Index}/{id?}");
 
 app.Run();

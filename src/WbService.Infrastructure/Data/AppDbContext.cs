@@ -7,16 +7,51 @@ public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-    //public DbSet<WbProduct> Products { get; set; }
+    public DbSet<Product> Products { get; set; }
+    public DbSet<ProductSize> ProductSizes { get; set; }
+    public DbSet<Sale> Sales { get; set; }
+    public DbSet<Order> Orders { get; set; }
     public DbSet<Shipment> Shipments => Set<Shipment>();
     public DbSet<Box> Boxes => Set<Box>();
     public DbSet<Item> Items => Set<Item>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Order>()
+            .HasOne(o => o.Sale)
+            .WithOne(s => s.Order)
+            .HasForeignKey<Order>(o => o.Srid)         // внешний ключ у Order
+            .HasPrincipalKey<Sale>(s => s.Srid)        // основной ключ у Sale
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Order>()
+            .HasOne(o => o.ProductSize)
+            .WithMany(p => p.Orders)
+            .HasForeignKey(o => o.ProductSizeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Sale>()
+            .HasOne(s => s.ProductSize)
+            .WithMany(p => p.Sales)
+            .HasForeignKey(s => s.ProductSizeId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        //Product 
+        modelBuilder.Entity<Product>()
+            .HasMany(p => p.Sizes)
+            .WithOne(s => s.Product)
+            .HasForeignKey(s => s.ProductId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+
         modelBuilder.Entity<Shipment>().ToTable("shipments");
         modelBuilder.Entity<Box>().ToTable("boxes");
         modelBuilder.Entity<Item>().ToTable("items");
+
+        modelBuilder.Entity<Product>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+        });
 
         modelBuilder.Entity<Shipment>(entity =>
         {
