@@ -47,6 +47,10 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 
+var logger = app.Services.GetRequiredService<ILogger<Program>>();
+logger.LogInformation("Wb:Token = {Token}", builder.Configuration["Wb:Token"]);
+logger.LogInformation("DefaultConnection = {ConnStr}", builder.Configuration.GetConnectionString("DefaultConnection"));
+
 // Middlewares
 if (!app.Environment.IsDevelopment())
 {
@@ -54,7 +58,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
