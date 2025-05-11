@@ -30,8 +30,8 @@ builder.Services.AddScoped<IBoxItemService, BoxItemService>();
 
 //Custom services
 builder.Services.AddScoped<WbImporter>();
-builder.Services.AddSingleton<IWbApiClient>(_ =>
-    new WbApiClient(builder.Configuration["Wb:Token"]));
+var token = builder.Configuration["Wb:Token"]
+         ?? throw new InvalidOperationException("Missing Wb:Token config");
 builder.Services.AddHostedService<WbSyncWorker>();
 
 // Настройка Kestrel перенесена после конфигурации builder
