@@ -12,6 +12,10 @@ using WbService.Workers.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.SetMinimumLevel(LogLevel.Debug); 
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
