@@ -28,14 +28,18 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Сервисы
+builder.Services.AddScoped<IWbApiClient>(provider =>
+{
+    var token = Environment.GetEnvironmentVariable("Wb:Token")
+                 ?? throw new InvalidOperationException("Wb_Token is not set");
+    return new WbApiClient(token);
+});
+
 builder.Services.AddScoped<IShipmentService, ShipmentService>();
 builder.Services.AddScoped<IBoxItemService, BoxItemService>();
 
 
 //Custom services
-builder.Services.AddScoped<WbImporter>();
-var token = builder.Configuration["Wb:Token"]
-         ?? throw new InvalidOperationException("Missing Wb:Token config");
 builder.Services.AddHostedService<WbSyncWorker>();
 
 // Настройка Kestrel перенесена после конфигурации builder
