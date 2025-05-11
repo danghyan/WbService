@@ -17,4 +17,4 @@ COPY --from=build /app/publish .
 EXPOSE 8080
 
 # Запуск
-ENTRYPOINT ["dotnet", "FwbService.dll"]
+ENTRYPOINT ["dotnet", "WbService.dll"]
