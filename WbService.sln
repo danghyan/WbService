@@ -11,8 +11,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WbService", "src\WbService\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WbService.Core", "src\WbService.Core\WbService.Core.csproj", "{BFC47D44-39D8-4B6D-A837-613685DDAD9C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataMatrix", "src\DataMatrix\DataMatrix.csproj", "{EECE1041-DE6E-4156-9588-9ABB9CC5A739}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Marking", "src\Marking\Marking.csproj", "{F0F887B6-1FBC-4CF6-8FD2-937C74D14135}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WbService.Application", "src\WbService.Application\WbService.Application.csproj", "{1D606B35-C96D-4D2C-BAB4-36B966E30B45}"
@@ -39,10 +37,6 @@ Global
 		{BFC47D44-39D8-4B6D-A837-613685DDAD9C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BFC47D44-39D8-4B6D-A837-613685DDAD9C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BFC47D44-39D8-4B6D-A837-613685DDAD9C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{EECE1041-DE6E-4156-9588-9ABB9CC5A739}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{EECE1041-DE6E-4156-9588-9ABB9CC5A739}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{EECE1041-DE6E-4156-9588-9ABB9CC5A739}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{EECE1041-DE6E-4156-9588-9ABB9CC5A739}.Release|Any CPU.Build.0 = Release|Any CPU
 		{F0F887B6-1FBC-4CF6-8FD2-937C74D14135}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{F0F887B6-1FBC-4CF6-8FD2-937C74D14135}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F0F887B6-1FBC-4CF6-8FD2-937C74D14135}.Release|Any CPU.ActiveCfg = Release|Any CPU
