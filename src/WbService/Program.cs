@@ -65,4 +65,4 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Sales}/{action=Index}/{id?}");
 
-app.Run();
+Console.ReadLine();
