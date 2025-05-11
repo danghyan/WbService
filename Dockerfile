@@ -16,5 +16,6 @@ COPY --from=build /app/publish .
 # Прокси-порт для Timeweb
 EXPOSE 8080
 
+
 # Запуск
 ENTRYPOINT ["dotnet", "WbService.dll"]
