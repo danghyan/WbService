@@ -2,19 +2,18 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-# Копируем всё
+# Копируем всё (где .sln и src)
 COPY . .
 
 # Публикуем проект
-RUN dotnet publish WbService/WbService.csproj -c Release -o /app/publish
+RUN dotnet publish src/WbService/WbService.csproj -c Release -o /app/publish
 
 # Финальный образ
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
 COPY --from=build /app/publish .
 
-# Прокси-порт для Timeweb
+ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 
-# Запуск
 ENTRYPOINT ["dotnet", "WbService.dll"]
