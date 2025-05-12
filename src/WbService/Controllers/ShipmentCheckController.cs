@@ -14,7 +14,7 @@ namespace FwbService.Controllers
         {
             _service = boxService;
         }
- 
+
         public IActionResult Index()
         {
             return View();
