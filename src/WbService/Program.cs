@@ -35,7 +35,7 @@ builder.Services.AddSingleton<IWbApiClient>(_ =>
 builder.Services.AddHostedService<WbSyncWorker>();
 
 // Настройка Kestrel перенесена после конфигурации builder
-if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production")
+if (builder.Configuration["ASPNETCORE_ENVIRONMENT"] == "Production")
 {
     var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
     builder.WebHost.ConfigureKestrel(options =>
