@@ -3,12 +3,36 @@
   "WorkspaceRootPath": "C:\\Projects\\FwbService\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{1C21D8EA-6AEE-4869-9B2A-77582573B8C1}|src\\WbService.Infrastructure\\WbService.Infrastructure.csproj|c:\\projects\\fwbservice\\src\\wbservice.infrastructure\\services\\wbapiclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{1C21D8EA-6AEE-4869-9B2A-77582573B8C1}|src\\WbService.Infrastructure\\WbService.Infrastructure.csproj|solutionrelative:src\\wbservice.infrastructure\\services\\wbapiclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\nlog.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
+      "RelativeMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|solutionrelative:src\\processing\\nlog.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|solutionrelative:src\\processing\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\wbprocessingworker .cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|solutionrelative:src\\processing\\wbprocessingworker .cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8BE0C154-8F17-4CB0-A768-2612D9532FF4}|src\\WbService.Workers\\WbService.Workers.csproj|c:\\projects\\fwbservice\\src\\wbservice.workers\\services\\wbimporter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{8BE0C154-8F17-4CB0-A768-2612D9532FF4}|src\\WbService.Workers\\WbService.Workers.csproj|solutionrelative:src\\wbservice.workers\\services\\wbimporter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\services\\chzservice\\auth\\tokenservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|solutionrelative:src\\processing\\services\\chzservice\\auth\\tokenservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\services\\chzservice\\suzapiclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|solutionrelative:src\\processing\\services\\chzservice\\suzapiclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\nlog.config||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|solutionrelative:src\\processing\\nlog.config||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5B3FD8B1-04E6-4514-980E-ED82253B6DFA}|src\\WbService\\WbService.csproj|c:\\projects\\fwbservice\\src\\wbservice\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5B3FD8B1-04E6-4514-980E-ED82253B6DFA}|src\\WbService\\WbService.csproj|solutionrelative:src\\wbservice\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{1C21D8EA-6AEE-4869-9B2A-77582573B8C1}|src\\WbService.Infrastructure\\WbService.Infrastructure.csproj|c:\\projects\\fwbservice\\src\\wbservice.infrastructure\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -17,6 +41,10 @@
     {
       "AbsoluteMoniker": "D:0:0:{BFC47D44-39D8-4B6D-A837-613685DDAD9C}|src\\WbService.Core\\WbService.Core.csproj|c:\\projects\\fwbservice\\src\\wbservice.core\\entities\\sale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{BFC47D44-39D8-4B6D-A837-613685DDAD9C}|src\\WbService.Core\\WbService.Core.csproj|solutionrelative:src\\wbservice.core\\entities\\sale.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1C21D8EA-6AEE-4869-9B2A-77582573B8C1}|src\\WbService.Infrastructure\\WbService.Infrastructure.csproj|c:\\projects\\fwbservice\\src\\wbservice.infrastructure\\services\\wbapiclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1C21D8EA-6AEE-4869-9B2A-77582573B8C1}|src\\WbService.Infrastructure\\WbService.Infrastructure.csproj|solutionrelative:src\\wbservice.infrastructure\\services\\wbapiclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8BE0C154-8F17-4CB0-A768-2612D9532FF4}|src\\WbService.Workers\\WbService.Workers.csproj|c:\\projects\\fwbservice\\src\\wbservice.workers\\wbsyncworker.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -31,16 +59,8 @@
       "RelativeMoniker": "D:0:0:{8BE0C154-8F17-4CB0-A768-2612D9532FF4}|src\\WbService.Workers\\WbService.Workers.csproj|solutionrelative:src\\wbservice.workers\\wbservice.workers.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{5B3FD8B1-04E6-4514-980E-ED82253B6DFA}|src\\WbService\\WbService.csproj|c:\\projects\\fwbservice\\src\\wbservice\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{5B3FD8B1-04E6-4514-980E-ED82253B6DFA}|src\\WbService\\WbService.csproj|solutionrelative:src\\wbservice\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{5B3FD8B1-04E6-4514-980E-ED82253B6DFA}|src\\WbService\\WbService.csproj|c:\\projects\\fwbservice\\src\\wbservice\\views\\chz\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{5B3FD8B1-04E6-4514-980E-ED82253B6DFA}|src\\WbService\\WbService.csproj|solutionrelative:src\\wbservice\\views\\chz\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\services\\chzservice\\suzapiclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|solutionrelative:src\\processing\\services\\chzservice\\suzapiclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\services\\chzservice\\auth\\authservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -57,10 +77,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{BFC47D44-39D8-4B6D-A837-613685DDAD9C}|src\\WbService.Core\\WbService.Core.csproj|c:\\projects\\fwbservice\\src\\wbservice.core\\entities\\dmorder.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{BFC47D44-39D8-4B6D-A837-613685DDAD9C}|src\\WbService.Core\\WbService.Core.csproj|solutionrelative:src\\wbservice.core\\entities\\dmorder.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\services\\chzservice\\auth\\tokenservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|solutionrelative:src\\processing\\services\\chzservice\\auth\\tokenservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{BFC47D44-39D8-4B6D-A837-613685DDAD9C}|src\\WbService.Core\\WbService.Core.csproj|c:\\projects\\fwbservice\\src\\wbservice.core\\entities\\productsize.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -93,10 +109,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{BFC47D44-39D8-4B6D-A837-613685DDAD9C}|src\\WbService.Core\\WbService.Core.csproj|c:\\projects\\fwbservice\\src\\wbservice.core\\entities\\dm.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{BFC47D44-39D8-4B6D-A837-613685DDAD9C}|src\\WbService.Core\\WbService.Core.csproj|solutionrelative:src\\wbservice.core\\entities\\dm.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|solutionrelative:src\\processing\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}|src\\Processing\\WbProcessing.csproj|c:\\projects\\fwbservice\\src\\processing\\services\\chzservice\\auth\\cryptoprosigner.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -225,89 +237,37 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 7,
+          "SelectedChildIndex": 4,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
+              "Title": "WbProcessingWorker .cs",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\WbProcessingWorker .cs",
+              "RelativeDocumentMoniker": "src\\Processing\\WbProcessingWorker .cs",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\Processing\\WbProcessingWorker .cs",
+              "RelativeToolTip": "src\\Processing\\WbProcessingWorker .cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABoAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-17T12:04:24.943Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
               "Title": "WbImporter.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Workers\\Services\\WbImporter.cs",
               "RelativeDocumentMoniker": "src\\WbService.Workers\\Services\\WbImporter.cs",
               "ToolTip": "C:\\Projects\\FwbService\\src\\WbService.Workers\\Services\\WbImporter.cs",
               "RelativeToolTip": "src\\WbService.Workers\\Services\\WbImporter.cs",
-              "ViewState": "AgIAAJoAAAAAAAAAAAAewKcAAAAIAAAAAAAAAA==",
+              "ViewState": "AgIAAIUAAAAAAAAAAAAewJgAAAAaAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-05-10T11:43:41.233Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Views\\Chz\\Index.cshtml",
-              "RelativeDocumentMoniker": "src\\WbService\\Views\\Chz\\Index.cshtml",
-              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService\\Views\\Chz\\Index.cshtml",
-              "RelativeToolTip": "src\\WbService\\Views\\Chz\\Index.cshtml",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAjAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-05-11T17:52:34.907Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "AppDbContext.cs",
-              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Infrastructure\\Data\\AppDbContext.cs",
-              "RelativeDocumentMoniker": "src\\WbService.Infrastructure\\Data\\AppDbContext.cs",
-              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService.Infrastructure\\Data\\AppDbContext.cs",
-              "RelativeToolTip": "src\\WbService.Infrastructure\\Data\\AppDbContext.cs",
-              "ViewState": "AgIAAEgAAAAAAAAAAAAewFkAAAAjAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T10:59:56.378Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "WbSyncWorker.cs",
-              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Workers\\WbSyncWorker.cs",
-              "RelativeDocumentMoniker": "src\\WbService.Workers\\WbSyncWorker.cs",
-              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService.Workers\\WbSyncWorker.cs",
-              "RelativeToolTip": "src\\WbService.Workers\\WbSyncWorker.cs",
-              "ViewState": "AgIAABsAAAAAAAAAAAAwwC8AAAAUAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T11:44:02.997Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 12,
-              "Title": "ChzController.cs",
-              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Controllers\\ChzController.cs",
-              "RelativeDocumentMoniker": "src\\WbService\\Controllers\\ChzController.cs",
-              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService\\Controllers\\ChzController.cs",
-              "RelativeToolTip": "src\\WbService\\Controllers\\ChzController.cs",
-              "ViewState": "AgIAACMAAAAAAAAAAAAwwBoAAAAWAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-11T17:50:53.863Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "Sale.cs",
-              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\Sale.cs",
-              "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\Sale.cs",
-              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\Sale.cs",
-              "RelativeToolTip": "src\\WbService.Core\\Entities\\Sale.cs",
-              "ViewState": "AgIAABMAAAAAAAAAAAAcwAkAAAARAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-11T13:00:43.563Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
               "Title": "IWbApiClient.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Interfaces\\IWbApiClient.cs",
               "RelativeDocumentMoniker": "src\\WbService.Core\\Interfaces\\IWbApiClient.cs",
@@ -320,20 +280,163 @@
             },
             {
               "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\Program.cs",
+              "RelativeDocumentMoniker": "src\\Processing\\Program.cs",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\Processing\\Program.cs",
+              "RelativeToolTip": "src\\Processing\\Program.cs",
+              "ViewState": "AgIAAAQAAAAAAAAAAAAmwBIAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-17T08:53:00.41Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "nlog.config",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\nlog.config",
+              "RelativeDocumentMoniker": "src\\Processing\\nlog.config",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\Processing\\nlog.config",
+              "RelativeToolTip": "src\\Processing\\nlog.config",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
+              "WhenOpened": "2025-05-17T12:08:15.757Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "nlog.config",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\nlog.config",
+              "RelativeDocumentMoniker": "src\\Processing\\nlog.config",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\Processing\\nlog.config",
+              "RelativeToolTip": "src\\Processing\\nlog.config",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
+              "WhenOpened": "2025-05-17T11:53:41.993Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Sale.cs",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\Sale.cs",
+              "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\Sale.cs",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\Sale.cs",
+              "RelativeToolTip": "src\\WbService.Core\\Entities\\Sale.cs",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAowB4AAABIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-11T13:00:43.563Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "SuzApiClient.cs",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\Services\\ChzService\\SuzApiClient.cs",
+              "RelativeDocumentMoniker": "src\\Processing\\Services\\ChzService\\SuzApiClient.cs",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\Processing\\Services\\ChzService\\SuzApiClient.cs",
+              "RelativeToolTip": "src\\Processing\\Services\\ChzService\\SuzApiClient.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-17T08:52:28.433Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "TokenService.cs",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\Services\\ChzService\\Auth\\TokenService.cs",
+              "RelativeDocumentMoniker": "src\\Processing\\Services\\ChzService\\Auth\\TokenService.cs",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\Processing\\Services\\ChzService\\Auth\\TokenService.cs",
+              "RelativeToolTip": "src\\Processing\\Services\\ChzService\\Auth\\TokenService.cs",
+              "ViewState": "AgIAADAAAAAAAAAAAAAAwEQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-17T08:52:56.832Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "ChzController.cs",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Controllers\\ChzController.cs",
+              "RelativeDocumentMoniker": "src\\WbService\\Controllers\\ChzController.cs",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService\\Controllers\\ChzController.cs",
+              "RelativeToolTip": "src\\WbService\\Controllers\\ChzController.cs",
+              "ViewState": "AgIAACMAAAAAAAAAAAAwwBoAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-11T17:50:53.863Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "WbSyncWorker.cs",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Workers\\WbSyncWorker.cs",
+              "RelativeDocumentMoniker": "src\\WbService.Workers\\WbSyncWorker.cs",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService.Workers\\WbSyncWorker.cs",
+              "RelativeToolTip": "src\\WbService.Workers\\WbSyncWorker.cs",
+              "ViewState": "AgIAABsAAAAAAAAAAAAwwC8AAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-10T11:44:02.997Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Infrastructure\\Data\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "src\\WbService.Infrastructure\\Data\\AppDbContext.cs",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService.Infrastructure\\Data\\AppDbContext.cs",
+              "RelativeToolTip": "src\\WbService.Infrastructure\\Data\\AppDbContext.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAA9wCgAAAASAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-10T10:59:56.378Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
               "Title": "WbApiClient.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Infrastructure\\Services\\WbApiClient.cs",
               "RelativeDocumentMoniker": "src\\WbService.Infrastructure\\Services\\WbApiClient.cs",
               "ToolTip": "C:\\Projects\\FwbService\\src\\WbService.Infrastructure\\Services\\WbApiClient.cs",
               "RelativeToolTip": "src\\WbService.Infrastructure\\Services\\WbApiClient.cs",
-              "ViewState": "AgIAAF4AAAAAAAAAAAAMwG4AAAALAAAAAAAAAA==",
+              "ViewState": "AgIAAF4AAAAAAAAAAAAMwHEAAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-05-10T11:02:05.891Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 7,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Program.cs",
+              "RelativeDocumentMoniker": "src\\WbService\\Program.cs",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService\\Program.cs",
+              "RelativeToolTip": "src\\WbService\\Program.cs",
+              "ViewState": "AgIAABwAAAAAAAAAAAAAwCkAAAADAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-05-10T05:48:45.747Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Views\\Chz\\Index.cshtml",
+              "RelativeDocumentMoniker": "src\\WbService\\Views\\Chz\\Index.cshtml",
+              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService\\Views\\Chz\\Index.cshtml",
+              "RelativeToolTip": "src\\WbService\\Views\\Chz\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-05-11T17:52:34.907Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
               "Title": "WbService.Workers.csproj",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Workers\\WbService.Workers.csproj",
               "RelativeDocumentMoniker": "src\\WbService.Workers\\WbService.Workers.csproj",
@@ -346,20 +449,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Program.cs",
-              "RelativeDocumentMoniker": "src\\WbService\\Program.cs",
-              "ToolTip": "C:\\Projects\\FwbService\\src\\WbService\\Program.cs",
-              "RelativeToolTip": "src\\WbService\\Program.cs",
-              "ViewState": "AgIAADoAAAAAAAAAAAAewEUAAAAKAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T05:48:45.747Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 15,
               "Title": "AuthService.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\Services\\ChzService\\Auth\\AuthService.cs",
               "RelativeDocumentMoniker": "src\\Processing\\Services\\ChzService\\Auth\\AuthService.cs",
@@ -372,20 +462,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "SuzApiClient.cs",
-              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\Services\\ChzService\\SuzApiClient.cs",
-              "RelativeDocumentMoniker": "src\\Processing\\Services\\ChzService\\SuzApiClient.cs",
-              "ToolTip": "C:\\Projects\\FwbService\\src\\Processing\\Services\\ChzService\\SuzApiClient.cs",
-              "RelativeToolTip": "src\\Processing\\Services\\ChzService\\SuzApiClient.cs",
-              "ViewState": "AgIAAIwAAAAAAAAAAAAQwKcAAAAcAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-17T08:52:28.433Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 16,
               "Title": "Index.cshtml",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Views\\Sales\\Index.cshtml",
               "RelativeDocumentMoniker": "src\\WbService\\Views\\Sales\\Index.cshtml",
@@ -398,7 +475,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 18,
               "Title": "DmOrder.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\DmOrder.cs",
               "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\DmOrder.cs",
@@ -411,7 +488,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 23,
               "Title": "Product.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\Product.cs",
               "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\Product.cs",
@@ -424,20 +501,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
-              "Title": "TokenService.cs",
-              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\Services\\ChzService\\Auth\\TokenService.cs",
-              "RelativeDocumentMoniker": "src\\Processing\\Services\\ChzService\\Auth\\TokenService.cs",
-              "ToolTip": "C:\\Projects\\FwbService\\src\\Processing\\Services\\ChzService\\Auth\\TokenService.cs",
-              "RelativeToolTip": "src\\Processing\\Services\\ChzService\\Auth\\TokenService.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-17T08:52:56.832Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 19,
               "Title": "ProductSize.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\ProductSize.cs",
               "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\ProductSize.cs",
@@ -450,7 +514,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
+              "DocumentIndex": 26,
               "Title": "Dm.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\Dm.cs",
               "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\Dm.cs",
@@ -463,7 +527,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 20,
               "Title": "_Layout.cshtml",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Views\\Shared\\_Layout.cshtml",
               "RelativeDocumentMoniker": "src\\WbService\\Views\\Shared\\_Layout.cshtml",
@@ -476,7 +540,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 21,
               "Title": "appsettings.json",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\appsettings.json",
               "RelativeDocumentMoniker": "src\\WbService\\appsettings.json",
@@ -489,7 +553,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 24,
               "Title": "Item.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\Item.cs",
               "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\Item.cs",
@@ -502,7 +566,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 25,
               "Title": "DmRequest.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\DmRequest.cs",
               "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\DmRequest.cs",
@@ -515,7 +579,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 22,
               "Title": "HomeController.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Controllers\\HomeController.cs",
               "RelativeDocumentMoniker": "src\\WbService\\Controllers\\HomeController.cs",
@@ -528,20 +592,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 23,
-              "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\Program.cs",
-              "RelativeDocumentMoniker": "src\\Processing\\Program.cs",
-              "ToolTip": "C:\\Projects\\FwbService\\src\\Processing\\Program.cs",
-              "RelativeToolTip": "src\\Processing\\Program.cs",
-              "ViewState": "AgIAABYAAAAAAAAAAAAgwCwAAAANAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-17T08:53:00.41Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 24,
+              "DocumentIndex": 27,
               "Title": "CryptoProSigner.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Processing\\Services\\ChzService\\Auth\\CryptoProSigner.cs",
               "RelativeDocumentMoniker": "src\\Processing\\Services\\ChzService\\Auth\\CryptoProSigner.cs",
@@ -554,7 +605,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 28,
+              "DocumentIndex": 31,
               "Title": "CryptoProGostHelper.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Marking\\Services\\CryptoProGostHelper.cs",
               "RelativeDocumentMoniker": "src\\Marking\\Services\\CryptoProGostHelper.cs",
@@ -562,36 +613,38 @@
               "RelativeToolTip": "src\\Marking\\Services\\CryptoProGostHelper.cs",
               "ViewState": "AgIAABAAAAAAAAAAAAAAwCwAAABGAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-11T17:57:46.954Z"
+              "WhenOpened": "2025-05-11T17:57:46.954Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 25,
+              "DocumentIndex": 28,
               "Title": "WbService.csproj",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\WbService.csproj",
               "RelativeDocumentMoniker": "src\\WbService\\WbService.csproj",
               "ToolTip": "C:\\Projects\\FwbService\\src\\WbService\\WbService.csproj",
               "RelativeToolTip": "src\\WbService\\WbService.csproj",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAABGAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAABGAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
               "WhenOpened": "2025-05-11T14:39:30.003Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 30,
+              "DocumentIndex": 33,
               "Title": "MarkingService.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Marking\\Services\\MarkingService.cs",
               "RelativeDocumentMoniker": "src\\Marking\\Services\\MarkingService.cs",
               "ToolTip": "C:\\Projects\\FwbService\\src\\Marking\\Services\\MarkingService.cs",
               "RelativeToolTip": "src\\Marking\\Services\\MarkingService.cs",
-              "ViewState": "AgIAAA4AAAAAAAAAAAAuwCIAAAAXAAAAAAAAAA==",
+              "ViewState": "AgIAAA4AAAAAAAAAAAAuwCIAAAAOAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T05:40:05.916Z"
+              "WhenOpened": "2025-05-10T05:40:05.916Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 26,
+              "DocumentIndex": 29,
               "Title": "Shipment.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\Shipment.cs",
               "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\Shipment.cs",
@@ -604,7 +657,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 29,
+              "DocumentIndex": 32,
               "Title": "CrptAuthService.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Marking\\Services\\CrptAuthService.cs",
               "RelativeDocumentMoniker": "src\\Marking\\Services\\CrptAuthService.cs",
@@ -612,11 +665,12 @@
               "RelativeToolTip": "src\\Marking\\Services\\CrptAuthService.cs",
               "ViewState": "AgIAABYAAAAAAAAAAAAuwA4AAAAzAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T05:41:43.834Z"
+              "WhenOpened": "2025-05-10T05:41:43.834Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 31,
+              "DocumentIndex": 34,
               "Title": "ICrptAuthService.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Marking\\Interfaces\\ICrptAuthService.cs",
               "RelativeDocumentMoniker": "src\\Marking\\Interfaces\\ICrptAuthService.cs",
@@ -624,11 +678,12 @@
               "RelativeToolTip": "src\\Marking\\Interfaces\\ICrptAuthService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAqwAoAAAAVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T05:40:47.412Z"
+              "WhenOpened": "2025-05-10T05:40:47.412Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 27,
+              "DocumentIndex": 30,
               "Title": "WbService",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\WbService.csproj",
               "RelativeDocumentMoniker": "src\\WbService\\WbService.csproj",
@@ -640,7 +695,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 32,
+              "DocumentIndex": 35,
               "Title": "ShipmentCheckController.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Controllers\\ShipmentCheckController.cs",
               "RelativeDocumentMoniker": "src\\WbService\\Controllers\\ShipmentCheckController.cs",
@@ -648,11 +703,12 @@
               "RelativeToolTip": "src\\WbService\\Controllers\\ShipmentCheckController.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T06:23:49.849Z"
+              "WhenOpened": "2025-05-10T06:23:49.849Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 34,
+              "DocumentIndex": 37,
               "Title": "IMarkingService.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Marking\\Interfaces\\IMarkingService.cs",
               "RelativeDocumentMoniker": "src\\Marking\\Interfaces\\IMarkingService.cs",
@@ -660,11 +716,12 @@
               "RelativeToolTip": "src\\Marking\\Interfaces\\IMarkingService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAABGAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T05:41:19.897Z"
+              "WhenOpened": "2025-05-10T05:41:19.897Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 33,
+              "DocumentIndex": 36,
               "Title": "CryptoProHelper.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Marking\\Services\\CryptoProHelper.cs",
               "RelativeDocumentMoniker": "src\\Marking\\Services\\CryptoProHelper.cs",
@@ -672,11 +729,12 @@
               "RelativeToolTip": "src\\Marking\\Services\\CryptoProHelper.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAqwAoAAAAYAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-11T17:46:40.795Z"
+              "WhenOpened": "2025-05-11T17:46:40.795Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 36,
+              "DocumentIndex": 39,
               "Title": "Index.cshtml",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Views\\ShipmentCheckList\\Index.cshtml",
               "RelativeDocumentMoniker": "src\\WbService\\Views\\ShipmentCheckList\\Index.cshtml",
@@ -684,11 +742,12 @@
               "RelativeToolTip": "src\\WbService\\Views\\ShipmentCheckList\\Index.cshtml",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAFwAAAAPAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-05-10T06:54:03.266Z"
+              "WhenOpened": "2025-05-10T06:54:03.266Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 35,
+              "DocumentIndex": 38,
               "Title": "Index.cshtml",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Views\\ShipmentCheck\\Index.cshtml",
               "RelativeDocumentMoniker": "src\\WbService\\Views\\ShipmentCheck\\Index.cshtml",
@@ -696,11 +755,12 @@
               "RelativeToolTip": "src\\WbService\\Views\\ShipmentCheck\\Index.cshtml",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAEsAAAAlAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-05-10T06:24:00.615Z"
+              "WhenOpened": "2025-05-10T06:24:00.615Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 38,
+              "DocumentIndex": 41,
               "Title": "Order.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\Order.cs",
               "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\Order.cs",
@@ -708,11 +768,12 @@
               "RelativeToolTip": "src\\WbService.Core\\Entities\\Order.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAqwA8AAAAWAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-11T13:28:36.353Z"
+              "WhenOpened": "2025-05-11T13:28:36.353Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 37,
+              "DocumentIndex": 40,
               "Title": "appsettings.Development.json",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\appsettings.Development.json",
               "RelativeDocumentMoniker": "src\\WbService\\appsettings.Development.json",
@@ -720,11 +781,12 @@
               "RelativeToolTip": "src\\WbService\\appsettings.Development.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2025-05-11T15:46:18.439Z"
+              "WhenOpened": "2025-05-11T15:46:18.439Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 40,
+              "DocumentIndex": 43,
               "Title": "ShipmentCheckListController.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Controllers\\ShipmentCheckListController.cs",
               "RelativeDocumentMoniker": "src\\WbService\\Controllers\\ShipmentCheckListController.cs",
@@ -732,11 +794,12 @@
               "RelativeToolTip": "src\\WbService\\Controllers\\ShipmentCheckListController.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAiAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T06:53:54.501Z"
+              "WhenOpened": "2025-05-10T06:53:54.501Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 39,
+              "DocumentIndex": 42,
               "Title": "SalesController.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Controllers\\SalesController.cs",
               "RelativeDocumentMoniker": "src\\WbService\\Controllers\\SalesController.cs",
@@ -744,11 +807,12 @@
               "RelativeToolTip": "src\\WbService\\Controllers\\SalesController.cs",
               "ViewState": "AgIAAA0AAAAAAAAAAAAgwB8AAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-11T13:50:06.843Z"
+              "WhenOpened": "2025-05-11T13:50:06.843Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 41,
+              "DocumentIndex": 44,
               "Title": "SalesOrdersViewModel.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Application\\Models\\SalesOrdersViewModel.cs",
               "RelativeDocumentMoniker": "src\\WbService.Application\\Models\\SalesOrdersViewModel.cs",
@@ -756,11 +820,12 @@
               "RelativeToolTip": "src\\WbService.Application\\Models\\SalesOrdersViewModel.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAZAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-11T13:50:41.655Z"
+              "WhenOpened": "2025-05-11T13:50:41.655Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 42,
+              "DocumentIndex": 45,
               "Title": "BoxItemService.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Application\\Services\\BoxItemService.cs",
               "RelativeDocumentMoniker": "src\\WbService.Application\\Services\\BoxItemService.cs",
@@ -768,11 +833,12 @@
               "RelativeToolTip": "src\\WbService.Application\\Services\\BoxItemService.cs",
               "ViewState": "AgIAABgAAAAAAAAAAAAmwDgAAAAuAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T11:27:14.83Z"
+              "WhenOpened": "2025-05-10T11:27:14.83Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 43,
+              "DocumentIndex": 46,
               "Title": "ItemDto.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Application\\Models\\ItemDto.cs",
               "RelativeDocumentMoniker": "src\\WbService.Application\\Models\\ItemDto.cs",
@@ -780,11 +846,12 @@
               "RelativeToolTip": "src\\WbService.Application\\Models\\ItemDto.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAqwAsAAAA4AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T11:24:26.6Z"
+              "WhenOpened": "2025-05-10T11:24:26.6Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 45,
+              "DocumentIndex": 48,
               "Title": "Box.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Core\\Entities\\Box.cs",
               "RelativeDocumentMoniker": "src\\WbService.Core\\Entities\\Box.cs",
@@ -792,11 +859,12 @@
               "RelativeToolTip": "src\\WbService.Core\\Entities\\Box.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAqwBAAAAAYAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T11:00:45.213Z"
+              "WhenOpened": "2025-05-10T11:00:45.213Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 44,
+              "DocumentIndex": 47,
               "Title": "ShipmentService .cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Application\\Services\\ShipmentService .cs",
               "RelativeDocumentMoniker": "src\\WbService.Application\\Services\\ShipmentService .cs",
@@ -804,11 +872,12 @@
               "RelativeToolTip": "src\\WbService.Application\\Services\\ShipmentService .cs",
               "ViewState": "AgIAADIAAAAAAAAAAAAwwBcAAAAZAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T11:12:08.492Z"
+              "WhenOpened": "2025-05-10T11:12:08.492Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 46,
+              "DocumentIndex": 49,
               "Title": "IBoxItemService.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Application\\Interfaces\\IBoxItemService.cs",
               "RelativeDocumentMoniker": "src\\WbService.Application\\Interfaces\\IBoxItemService.cs",
@@ -816,11 +885,12 @@
               "RelativeToolTip": "src\\WbService.Application\\Interfaces\\IBoxItemService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAqwBIAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T11:26:47.649Z"
+              "WhenOpened": "2025-05-10T11:26:47.649Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 47,
+              "DocumentIndex": 50,
               "Title": "BoxDto.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Application\\Models\\BoxDto.cs",
               "RelativeDocumentMoniker": "src\\WbService.Application\\Models\\BoxDto.cs",
@@ -828,11 +898,12 @@
               "RelativeToolTip": "src\\WbService.Application\\Models\\BoxDto.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAqwA4AAAAfAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T11:24:08.26Z"
+              "WhenOpened": "2025-05-10T11:24:08.26Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 48,
+              "DocumentIndex": 51,
               "Title": "IShipmentService.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Application\\Interfaces\\IShipmentService.cs",
               "RelativeDocumentMoniker": "src\\WbService.Application\\Interfaces\\IShipmentService.cs",
@@ -840,11 +911,12 @@
               "RelativeToolTip": "src\\WbService.Application\\Interfaces\\IShipmentService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAqwAsAAAAfAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T11:11:35.259Z"
+              "WhenOpened": "2025-05-10T11:11:35.259Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 49,
+              "DocumentIndex": 52,
               "Title": "ShipmentDto.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Application\\Models\\ShipmentDto.cs",
               "RelativeDocumentMoniker": "src\\WbService.Application\\Models\\ShipmentDto.cs",
@@ -852,11 +924,12 @@
               "RelativeToolTip": "src\\WbService.Application\\Models\\ShipmentDto.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T11:20:06.226Z"
+              "WhenOpened": "2025-05-10T11:20:06.226Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 50,
+              "DocumentIndex": 53,
               "Title": "WbService.Infrastructure.csproj",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService.Infrastructure\\WbService.Infrastructure.csproj",
               "RelativeDocumentMoniker": "src\\WbService.Infrastructure\\WbService.Infrastructure.csproj",
@@ -869,7 +942,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 52,
+              "DocumentIndex": 55,
               "Title": "Index.cshtml",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\WbService\\Views\\Mark\\Index.cshtml",
               "RelativeDocumentMoniker": "src\\WbService\\Views\\Mark\\Index.cshtml",
@@ -877,11 +950,12 @@
               "RelativeToolTip": "src\\WbService\\Views\\Mark\\Index.cshtml",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAC0AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2025-05-03T11:59:13.643Z"
+              "WhenOpened": "2025-05-03T11:59:13.643Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 51,
+              "DocumentIndex": 54,
               "Title": "Microsoft.NET.Sdk.DefaultItems.targets",
               "DocumentMoniker": "C:\\Program Files\\dotnet\\sdk\\9.0.200\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.Sdk.DefaultItems.targets",
               "RelativeDocumentMoniker": "..\\..\\Program Files\\dotnet\\sdk\\9.0.200\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.Sdk.DefaultItems.targets",
@@ -889,11 +963,12 @@
               "RelativeToolTip": "..\\..\\Program Files\\dotnet\\sdk\\9.0.200\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.Sdk.DefaultItems.targets",
               "ViewState": "AgIAAGoAAAAAAAAAAAAjwH8AAAAEAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
-              "WhenOpened": "2025-05-03T11:59:48.875Z"
+              "WhenOpened": "2025-05-03T11:59:48.875Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 53,
+              "DocumentIndex": 56,
               "Title": "CrptCredentials.cs",
               "DocumentMoniker": "C:\\Projects\\FwbService\\src\\Marking\\Models\\CrptCredentials.cs",
               "RelativeDocumentMoniker": "src\\Marking\\Models\\CrptCredentials.cs",
@@ -901,7 +976,8 @@
               "RelativeToolTip": "src\\Marking\\Models\\CrptCredentials.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-05-10T05:45:33.982Z"
+              "WhenOpened": "2025-05-10T05:45:33.982Z",
+              "EditorCaption": ""
             }
           ]
         }

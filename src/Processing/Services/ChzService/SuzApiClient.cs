@@ -1,33 +1,40 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using System.Text;
 using WbService.Infrastructure.Data;
 using Fwb.Core.Entities;
+using Microsoft.Extensions.Logging;
 
 public class SuzApiClient
 {
     private readonly AppDbContext _db;
     private readonly CryptoProSigner _signer;
     private readonly HttpClient _http;
+    private readonly ILogger<SuzApiClient> _logger;
 
-    public SuzApiClient(AppDbContext db, CryptoProSigner signer)
+    public SuzApiClient(AppDbContext db, CryptoProSigner signer, ILogger<SuzApiClient> logger)
     {
         _db = db;
         _signer = signer;
         _http = new HttpClient();
+        _logger = logger;
     }
 
     public async Task<string> ProcessRequestsAsync(string token)
     {
+        _logger.LogInformation("Запущена обработка заявок на маркировку...");
+
         var requests = await _db.DmRequests
-    .Where(x => x.Status == 0)
-    .Take(10)
-    .ToListAsync();
+            .Where(x => x.Status == 0)
+            .Take(10)
+            .ToListAsync();
 
-        if (!requests.Any()) return "Нет необработанных заявок";
+        if (!requests.Any())
+        {
+            _logger.LogInformation("Нет необработанных заявок.");
+            return "Нет необработанных заявок";
+        }
 
-        // Группируем одинаковые GTIN и считаем сумму quantity
         var groupedProducts = requests
             .GroupBy(x => x.Gtin)
             .Select(g => new
@@ -60,6 +67,9 @@ public class SuzApiClient
         var json = JsonSerializer.Serialize(payload);
         var signature = _signer.CreateSignature(json, true);
 
+        _logger.LogInformation("Отправка заказа на маркировку: GTINов {Count}, всего заявок {TotalQty}",
+            groupedProducts.Count, requests.Sum(x => x.Quantity));
+
         var request = new HttpRequestMessage(
             HttpMethod.Post,
             "https://suzgrid.crpt.ru/api/v3/order?omsId=4e6a6437-ba1b-40f0-8ce1-da0f0dc4fd4f")
@@ -73,7 +83,10 @@ public class SuzApiClient
         var result = await response.Content.ReadAsStringAsync();
 
         if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogError("Ошибка при заказе маркировки: {Result}", result);
             throw new Exception($"Order Error: {result}");
+        }
 
         var parsed = JsonDocument.Parse(result);
         var orderId = parsed.RootElement.GetProperty("orderId").GetGuid();
@@ -87,7 +100,6 @@ public class SuzApiClient
         };
         _db.DmOrders.Add(dmOrder);
 
-        // Обновляем статус заявок и создаём Dm
         foreach (var req in requests)
         {
             req.Status = 1;
@@ -106,12 +118,14 @@ public class SuzApiClient
         }
 
         await _db.SaveChangesAsync();
+        _logger.LogInformation("Заказ создан: {OrderId}. Кодов: {Total}", orderId, dmOrder.Quantity);
         return result;
-
     }
 
     public async Task FetchAndSaveDataMatrixCodesAsync(string token)
     {
+        _logger.LogInformation("Запущена загрузка DataMatrix кодов...");
+
         var orders = await _db.DmOrders
             .Where(x => x.Status == 0)
             .ToListAsync();
@@ -136,13 +150,17 @@ public class SuzApiClient
 
                 if (result.Contains("EXHAUSTED"))
                 {
+                    _logger.LogWarning("Заказ {OrderId}, GTIN {Gtin} — коды закончились.", order.OrderId, gtin);
                     order.Status = 2;
                     await _db.SaveChangesAsync();
                     continue;
                 }
 
                 if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Ошибка загрузки кодов маркировки: {Result}", result);
                     throw new Exception($"Codes Error: {result}");
+                }
 
                 var parsed = JsonDocument.Parse(result);
                 var codes = parsed.RootElement.GetProperty("codes")
@@ -162,17 +180,19 @@ public class SuzApiClient
                     dms[i].Status = 1;
                 }
 
+                _logger.LogInformation("Получено {Count} кодов для GTIN {Gtin}", codes.Count, gtin);
                 await _db.SaveChangesAsync();
             }
 
             order.Status = 2;
             await _db.SaveChangesAsync();
-
         }
     }
 
     public async Task UpdateOrderStatusesAsync(string token)
     {
+        _logger.LogInformation("Запрос статусов заказов...");
+
         var url = "https://suzgrid.crpt.ru/api/v3/order/list?omsId=4e6a6437-ba1b-40f0-8ce1-da0f0dc4fd4f";
         var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Add("clientToken", token);
@@ -182,12 +202,14 @@ public class SuzApiClient
 
         if (!response.IsSuccessStatusCode)
         {
-            Console.WriteLine($"Ошибка обновления статусов заказов: {content}");
+            _logger.LogError("Ошибка получения списка заказов: {Content}", content);
             return;
         }
 
         var json = JsonDocument.Parse(content);
         var orders = json.RootElement.GetProperty("orderInfos").EnumerateArray();
+
+        int updated = 0;
 
         foreach (var item in orders)
         {
@@ -197,16 +219,22 @@ public class SuzApiClient
                 if (order != null && item.TryGetProperty("orderStatus", out var statusProp))
                 {
                     var statusStr = statusProp.GetString();
+                    var oldStatus = order.Status;
+
                     order.Status = statusStr switch
                     {
                         "READY" => 1,
                         "DECLINED" => -1,
                         _ => order.Status
                     };
+
+                    if (oldStatus != order.Status)
+                        updated++;
                 }
             }
         }
 
         await _db.SaveChangesAsync();
+        _logger.LogInformation("Обновлены статусы {Count} заказов.", updated);
     }
 }

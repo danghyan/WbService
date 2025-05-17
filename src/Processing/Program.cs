@@ -1,69 +1,54 @@
-﻿using System;
-using System.Text;
-using System.Threading.Tasks;
-using System.Linq;
-using System.Threading;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using System.Net.Http;
-using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using NLog.Extensions.Logging;
 using WbService.Infrastructure.Data;
+using NLog;
+using System.Text;
 
 class Program
 {
     static async Task Main(string[] args)
     {
-        Console.OutputEncoding = Encoding.UTF8;
+        var logger = NLog.LogManager.Setup()
+            .LoadConfigurationFromFile("nlog.config", optional: false)
+            .GetCurrentClassLogger();
 
-        var host = Host.CreateDefaultBuilder(args)
-            .ConfigureServices((context, services) =>
-            {
-                services.AddDbContext<AppDbContext>(options =>
-                    options.UseNpgsql("Host=176.57.214.224:5432;Database=WBDb;Username=WbService;Password=SR4h$s|v%GJ5=X"));
-
-                services.AddSingleton<AuthService>();
-                services.AddSingleton<TokenService>();
-                services.AddSingleton<CryptoProSigner>(_ => new CryptoProSigner("Дангян Гегам"));
-                services.AddScoped<SuzApiClient>();
-            })
-            .Build();
-
-        using var scope = host.Services.CreateScope();
-        var services = scope.ServiceProvider;
-
-        var authService = services.GetRequiredService<AuthService>();
-        var signer = services.GetRequiredService<CryptoProSigner>();
-        var tokenService = services.GetRequiredService<TokenService>();
-        var suzClient = services.GetRequiredService<SuzApiClient>();
-
-        var lastStatusUpdate = DateTime.MinValue;
-
-        while (true)
+        try
         {
-            try
-            {
-                string token = await tokenService.GetOrRefreshToken(authService.SignIn);
+            logger.Info("Сервис запускается...");
 
-                await suzClient.ProcessRequestsAsync(token);
-                await suzClient.FetchAndSaveDataMatrixCodesAsync(token);
-
-                if ((DateTime.UtcNow - lastStatusUpdate).TotalMinutes >= 10)
+            var host = Host.CreateDefaultBuilder(args)
+                .UseWindowsService()
+                .ConfigureLogging(logging =>
                 {
-                    await suzClient.UpdateOrderStatusesAsync(token);
-                    lastStatusUpdate = DateTime.UtcNow;
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Ошибка: {ex.Message}");
-                if (ex.InnerException != null)
+                    logging.ClearProviders();
+                    logging.SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Information);
+                    logging.AddNLog();
+                })
+                .ConfigureServices((context, services) =>
                 {
-                    Console.WriteLine($"Внутренняя ошибка: {ex.InnerException.Message}");
-                }
-            }
+                    services.AddDbContext<AppDbContext>(options =>
+                        options.UseNpgsql("Host=176.57.214.224;Database=WBDb;Username=WbService;Password=SR4h$s|v%GJ5=X"));
 
-            await Task.Delay(TimeSpan.FromSeconds(20));
+                    services.AddSingleton<AuthService>();
+                    services.AddSingleton<TokenService>();
+                    services.AddSingleton<CryptoProSigner>(_ => new CryptoProSigner("Дангян Гегам"));
+                    services.AddScoped<SuzApiClient>();
+                    services.AddHostedService<WbProcessingWorker>();
+                })
+                .Build();
+
+            await host.RunAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.Fatal(ex, "Фатальная ошибка сервиса");
+        }
+        finally
+        {
+            NLog.LogManager.Shutdown();
         }
     }
 }
