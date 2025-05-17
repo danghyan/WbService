@@ -32,7 +32,7 @@ builder.Services.AddScoped<IBoxItemService, BoxItemService>();
 builder.Services.AddScoped<WbImporter>();
 builder.Services.AddSingleton<IWbApiClient>(_ =>
     new WbApiClient(builder.Configuration["WbToken"]));
-builder.Services.AddHostedService<WbSyncWorker>();
+
 
 // Настройка Kestrel перенесена после конфигурации builder
 if (!builder.Environment.IsDevelopment())
