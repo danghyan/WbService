@@ -34,9 +34,8 @@ builder.Services.AddSingleton<IWbApiClient>(_ =>
     new WbApiClient(builder.Configuration["WbToken"]));
 builder.Services.AddHostedService<WbSyncWorker>();
 
-// Настройка Kestrel перенесена после конфигурации builder
 
-var port = "8080";
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(int.Parse(port));
