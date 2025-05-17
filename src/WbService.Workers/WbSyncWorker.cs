@@ -42,10 +42,11 @@ public class WbSyncWorker : BackgroundService
                 if (now >= nextSalesSync)
                 {
                     _logger.LogInformation("Синк продаж");
-                    await importer.ImportSalesAsync(); // продажи
+                    await importer.ImportOrdersAsync(); // продажи
 
                     _logger.LogInformation("Синк продаж");
-                    await importer.ImportOrdersAsync(); // продажи
+                    await importer.ImportSalesAsync(); // продажи
+
                     nextSalesSync = now.AddMinutes(10);
                 }
             }

@@ -15,13 +15,17 @@ public class AppDbContext : DbContext
     public DbSet<Box> Boxes => Set<Box>();
     public DbSet<Item> Items => Set<Item>();
 
+    public DbSet<DmRequest> DmRequests { get; set; }
+    public DbSet<DmOrder> DmOrders { get; set; }
+    public DbSet<Dm> Dms { get; set; }
+
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Order>()
             .HasOne(o => o.Sale)
             .WithOne(s => s.Order)
             .HasForeignKey<Order>(o => o.Srid)         // внешний ключ у Order
-            .HasPrincipalKey<Sale>(s => s.Srid)        // основной ключ у Sale
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Order>()
@@ -31,10 +35,8 @@ public class AppDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Sale>()
-            .HasOne(s => s.ProductSize)
-            .WithMany(p => p.Sales)
-            .HasForeignKey(s => s.ProductSizeId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .HasKey(s => s.SaleId); // теперь это основной ключ
+
 
         //Product 
         modelBuilder.Entity<Product>()
@@ -86,6 +88,11 @@ public class AppDbContext : DbContext
             .HasOne(i => i.Box)
             .WithMany(b => b.Items)
             .HasForeignKey(i => i.BoxId);
+
+
+        modelBuilder.Entity<DmRequest>().ToTable("DmRequest");
+        modelBuilder.Entity<DmOrder>().ToTable("DmOrder");
+        modelBuilder.Entity<Dm>().ToTable("Dms");
     }
 
 }

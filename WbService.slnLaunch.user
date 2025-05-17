@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "src\\WbService\\WbService.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\Processing\\WbProcessing.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

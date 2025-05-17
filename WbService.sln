@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.13.35818.85 d17.13
+VisualStudioVersion = 17.13.35818.85
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WbService.Workers", "src\WbService.Workers\WbService.Workers.csproj", "{8BE0C154-8F17-4CB0-A768-2612D9532FF4}"
 EndProject
@@ -14,6 +14,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Marking", "src\Marking\Marking.csproj", "{F0F887B6-1FBC-4CF6-8FD2-937C74D14135}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WbService.Application", "src\WbService.Application\WbService.Application.csproj", "{1D606B35-C96D-4D2C-BAB4-36B966E30B45}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WbProcessing", "src\Processing\WbProcessing.csproj", "{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -45,6 +47,10 @@ Global
 		{1D606B35-C96D-4D2C-BAB4-36B966E30B45}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1D606B35-C96D-4D2C-BAB4-36B966E30B45}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1D606B35-C96D-4D2C-BAB4-36B966E30B45}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

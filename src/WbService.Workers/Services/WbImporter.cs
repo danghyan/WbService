@@ -19,12 +19,12 @@ public class WbImporter
     public async Task ImportAsync()
     {
         var products = await _client.GetAllProductsAsync();
-
         foreach (var p in products)
         {
             var existing = await _db.Products
                 .Include(x => x.Sizes)
                 .FirstOrDefaultAsync(x => x.NmId == p.NmId);
+
             if (existing != null)
             {
                 existing.VendorCode = p.VendorCode;
@@ -34,16 +34,23 @@ public class WbImporter
                 existing.Quantity = p.Quantity;
                 existing.Price = p.Price;
 
+                // Убедимся, что все существующие Sku загружены
+                var existingSkus = existing.Sizes.Select(s => s.Sku).ToHashSet();
+
                 foreach (var size in p.Sizes)
                 {
-                    existing.Sizes.Add(new ProductSize
+                    if (!existingSkus.Contains(size.Sku))
                     {
-                        ChrtID = size.ChrtID,
-                        TechSize = size.TechSize,
-                        WbSize = size.WbSize,
-                        Sku = size.Sku,
-                        ProductId = existing.Id // важное!
-                    });
+                        existing.Sizes.Add(new ProductSize
+                        {
+                            ChrtID = size.ChrtID,
+                            TechSize = size.TechSize,
+                            WbSize = size.WbSize,
+                            Sku = size.Sku,
+                            Gtin = size.Gtin,
+                            ProductId = existing.Id
+                        });
+                    }
                 }
             }
             else
@@ -51,7 +58,7 @@ public class WbImporter
                 await _db.Products.AddAsync(p);
             }
         }
-
+        
         await _db.SaveChangesAsync();
     }
 

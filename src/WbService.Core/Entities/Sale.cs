@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -25,6 +26,8 @@ namespace Fwb.Core.Entities
         public decimal ForPay { get; set; }               // сколько заплатит WB
         public decimal FinishedPrice { get; set; }        // фактическая цена с учётом скидки
         public decimal PriceWithDisc { get; set; }        // цена продажи на сайте
+
+        [Key]
         public string SaleId { get; set; }                // уникальный ID продажи
         public string Sticker { get; set; }
         public string Srid { get; set; }
