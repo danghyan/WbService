@@ -176,7 +176,11 @@ public class SuzApiClient
 
                 for (int i = 0; i < codes.Count && i < dms.Count; i++)
                 {
-                    dms[i].DataMatrix = codes[i];
+                    var fullCode = codes[i];
+                    var publicPart = fullCode.Split('\u001D')[0]; // Отрезаем всё после первого спецсимвола
+
+                    dms[i].DataMatrix = fullCode; // полный код
+                    dms[i].PublicDataMatrix = publicPart; // если есть отдельное поле для публичной части
                     dms[i].Status = 1;
                 }
 

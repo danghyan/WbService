@@ -40,7 +40,6 @@ builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(int.Parse(port));
 });
-
 var app = builder.Build();
 
 // Middlewares
