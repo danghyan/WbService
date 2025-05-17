@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using WbService.Application.Interfaces;
 using WbService.Application.Models;
@@ -24,38 +25,44 @@ namespace WbService.Application.Services
             var shipment = await _db.Shipments
                 .Include(s => s.Boxes)
                     .ThenInclude(b => b.Items)
-                .FirstOrDefaultAsync(s => s.Id == shipmentId);
+                .ToListAsync();
 
-            if (shipment == null) return new List<BoxDto>();
+            var productSizes = await _db.ProductSizes
+                .Include(ps => ps.Product)
+                .ToListAsync();
 
-
-            return shipment.Boxes
+            return shipment
+                .Where(s => s.Id == shipmentId)
+                .SelectMany(s => s.Boxes)
                 .Select(b => new BoxDto
                 {
                     Id = b.Id,
                     Name = b.Name,
                     Date = b.Date.ToString("yyyy-MM-dd HH:mm"),
                     Items = b.Items
-                        .Where(i => i.ProductSize != null && i.ProductSize.Product != null)
-                        .Select(i => new ItemDto
+                        .Select(i =>
                         {
-                            BarCode = i.BarCode,
-                            DataMatrix = i.DataMatrix,
-                            Date = i.Date.ToString("yyyy-MM-dd HH:mm"),
-                            Size = i.ProductSize.TechSize,
-                            Name = i.ProductSize.Product.VendorCode
+                            var ps = productSizes.FirstOrDefault(x => x.Sku == i.BarCode);
+                            return ps == null ? null : new ItemDto
+                            {
+                                BarCode = i.BarCode,
+                                DataMatrix = i.DataMatrix,
+                                Date = i.Date.ToString("yyyy-MM-dd HH:mm"),
+                                Size = ps.TechSize,
+                                Name = ps.Product.VendorCode
+                            };
                         })
+                        .Where(x => x != null)!
                         .OrderByDescending(x => x.Date)
                         .ToList()
                 })
                 .OrderByDescending(x => x.Date)
                 .ToList();
+
         }
 
-        public async Task<string?> AddItemAsync(int shipmentId, int boxId, string barCode, string dataMatrix)
+        public async Task<string?> AddItemAsync(int shipmentId, int boxId, string dataMatrix)
         {
-            if (await _db.Items.AnyAsync(x => x.DataMatrix == dataMatrix))
-                return "Такой DataMatrix был добавлен в систему!";
 
             var box = await _db.Boxes
                 .Include(b => b.Items)
@@ -63,17 +70,31 @@ namespace WbService.Application.Services
 
             if (box == null)
                 return "Короб не найден";
+            
+            var dm = _db.Dms
+                .AsEnumerable()
+                .Where(x => x.DataMatrix != null)
+                .FirstOrDefault(x => x.DataMatrix.Replace("\x1D", "") == dataMatrix);
+
+            if (dm == null)
+                return "Не найден ДМ!";
+
+            if (await _db.Items.AnyAsync(x => x.DataMatrix == dm.DataMatrix))
+                return "Такой DataMatrix уже существует";
+
+            var barcode = _db.ProductSizes.First(x => dm.DataMatrix.Contains(x.Gtin)).Sku;
 
             box.Items.Add(new Item
             {
-                BarCode = barCode,
-                DataMatrix = dataMatrix,
+                BarCode = barcode,
+                DataMatrix = dm.DataMatrix,
                 Date = DateTime.UtcNow
             });
 
             await _db.SaveChangesAsync();
             return null;
         }
+
 
         public async Task<string?> CreateBoxAsync(int shipmentId, string name)
         {

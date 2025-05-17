@@ -20,8 +20,6 @@ namespace FwbService.Controllers
             return View();
         }
 
-
-
         [HttpGet("Get")]
         public async Task<IActionResult> Get([FromQuery] int shipmentId)
         {
@@ -32,7 +30,12 @@ namespace FwbService.Controllers
         [HttpPost("Add")]
         public async Task<IActionResult> Add([FromQuery] int shipmentId, [FromQuery] int boxId, [FromBody] ItemDto dto)
         {
-            var error = await _service.AddItemAsync(shipmentId, boxId, dto.BarCode, dto.DataMatrix);
+            // Используем один и тот же код как barCode и dataMatrix
+            var code = dto.DataMatrix?.Trim();
+            if (string.IsNullOrWhiteSpace(code))
+                return BadRequest(new { error = "DataMatrix не задан" });
+
+            var error = await _service.AddItemAsync(shipmentId, boxId, code);
             if (error != null)
                 return BadRequest(new { error });
 

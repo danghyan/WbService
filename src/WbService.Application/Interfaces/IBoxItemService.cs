@@ -11,7 +11,7 @@ namespace WbService.Application.Interfaces
     {
         Task<List<BoxDto>> GetBoxesAsync(int shipmentId);
         Task<string?> CreateBoxAsync(int shipmentId, string boxName);
-        Task<string?> AddItemAsync(int shipmentId, int boxId, string barCode, string dataMatrix);
+        Task<string?> AddItemAsync(int shipmentId, int boxId, string dataMatrix);
         Task DeleteBoxAsync(int shipmentId, int boxId);
         Task DeleteItemAsync(int shipmentId, int boxId, string dataMatrix);
     }

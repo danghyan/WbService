@@ -5,6 +5,8 @@
     <title>Проверка коробов WB</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <audio id="successBeep" src="https://www.soundjay.com/buttons/sounds/button-3.mp3" preload="auto"></audio>
+
     <style>
         #barcodeInput {
             max-width: 300px;
@@ -26,11 +28,11 @@
     <div class="container py-4">
         <h2 class="mb-3 text-center">Проверка коробов WB</h2>
         <div class="mb-3 d-flex justify-content-center align-items-center gap-2">
-            <input type="text" id="barcodeInput" class="form-control" style="max-width: 300px;" placeholder="Сканируйте EAN-13 или DataMatrix" autofocus>
+            <input type="text" id="barcodeInput" class="form-control" style="max-width: 300px;" placeholder="Сканируйте DataMatrix" autofocus>
             <button id="createBoxBtn" class="btn btn-secondary">Создать короб</button>
         </div>
         <div id="statusPanel" class="alert alert-secondary text-center">
-            Сканируйте штрихкод короба
+            Сначала выберите короб
         </div>
         <div id="errorMessage" class="alert alert-danger d-none text-center"></div>
         <div id="boxesContainer"></div>
@@ -39,7 +41,6 @@
         const shipmentId = new URLSearchParams(window.location.search).get("shipmentId");
         let currentBoxId = null;
         let currentBoxName = null;
-        let currentBarCode = null;
         let allBoxes = [];
 
         function updateActiveBoxDisplay() {
@@ -61,17 +62,20 @@
                                 <strong>Коробка #${box.name}</strong>
                                 <span class="text-muted ms-3" style="font-size: 0.875rem;">${box.date || 'не указана'}</span>
                             </div>
-                            <div>
-                                <span class="me-3">${box.items.length} товаров</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span>${box.items.length} товаров</span>
+                                <button class="btn btn-sm btn-outline-primary select-box" data-boxid="${box.id}" data-boxname="${box.name}">Сделать активной</button>
                                 <button class="btn btn-sm btn-outline-danger delete-box" data-boxid="${box.id}" title="Удалить коробку">x</button>
                             </div>
                         </div>
                         <table class="table mb-0 table-striped">
                             <thead class="table-light">
                                 <tr>
+                                    <th>Модель</th>
+                                    <th>Размер</th>
                                     <th>Штрихкод</th>
                                     <th>DataMatrix</th>
-                                    <th>Дата и время</th>
+                                    <th>Дата</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -109,23 +113,26 @@
             });
         }
 
-        function addCode(barCode, dataMatrix, boxId) {
-            $.ajax({
-                url: `/ShipmentCheck/Add?shipmentId=${shipmentId}&boxId=${boxId}`,
-                method: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify({ barCode, dataMatrix }),
-                success: function () {
-                    $('#errorMessage').addClass('d-none').text("");
-                    $('#statusPanel').removeClass('alert-danger').addClass('alert-secondary').fadeOut();
-                    getBoxes();
-                },
-                error: function (xhr) {
-                    const msg = xhr.responseJSON?.error || 'Ошибка при добавлении кода';
-                    $('#statusPanel').removeClass('alert-secondary').addClass('alert-danger').text(msg).fadeIn();
-                }
-            });
-        }
+        function addCode(dataMatrix) {
+        $.ajax({
+            url: `/ShipmentCheck/Add?shipmentId=${shipmentId}&boxId=${currentBoxId}`,
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ barCode: dataMatrix, dataMatrix: dataMatrix }),
+            success: function () {
+                $('#errorMessage').addClass('d-none').text("");
+                $('#statusPanel').removeClass('alert-danger').addClass('alert-secondary').fadeOut();
+                document.getElementById("successBeep").play();
+                $('#barcodeInput').focus();
+                getBoxes();
+            },
+            error: function (xhr) {
+                const msg = xhr.responseJSON?.error || 'Ошибка при добавлении кода';
+                $('#statusPanel').removeClass('alert-secondary').addClass('alert-danger').text(msg).fadeIn();
+                $('#barcodeInput').focus();
+            }
+        });
+    }
 
         function ensureBoxExistsByName(boxName, onReady) {
             const found = allBoxes.find(b => b.name.toLowerCase() === boxName.toLowerCase());
@@ -166,30 +173,13 @@
                 if (e.which === 13) {
                     const code = $(this).val().trim();
                     $(this).val("");
-                    const upper = code.toUpperCase();
-                    if (upper.startsWith("WB_") || upper.startsWith("BOX-")) {
-                        ensureBoxExistsByName(code, () => {
-                            $('#statusPanel').text("Переключено на короб: " + currentBoxName);
-                            updateActiveBoxDisplay();
-                        });
-                        return;
-                    }
                     if (!currentBoxId) {
-                        $('#statusPanel').removeClass('alert-danger').addClass('alert-warning')
-                            .text('Сначала отсканируйте штрихкод короба').fadeIn();
+                        $('#statusPanel').removeClass('alert-secondary').addClass('alert-warning')
+                            .text('Сначала выберите короб').fadeIn();
                         return;
                     }
-                    if (!currentBarCode) {
-                        currentBarCode = code;
-                        $('#statusPanel').removeClass('alert-danger').addClass('alert-secondary').fadeIn()
-                            .text("Считан EAN-13. Ожидаем DataMatrix...");
-                    } else {
-                        const dataMatrix = code;
-                        $('#statusPanel').removeClass('alert-danger').addClass('alert-secondary').text("Отправка данных...");
-                        addCode(currentBarCode, dataMatrix, currentBoxId);
-                        currentBarCode = null;
-                        updateActiveBoxDisplay();
-                    }
+                    $('#statusPanel').removeClass('alert-danger').addClass('alert-secondary').text("Добавление...").fadeIn();
+                    addCode(code);
                 }
             });
 
@@ -197,10 +187,18 @@
                 const newBoxName = prompt("Введите имя нового короба (например, WB_123456):");
                 if (newBoxName) {
                     ensureBoxExistsByName(newBoxName.trim(), () => {
-                        $('#statusPanel').text("Создан и выбран короб: " + currentBoxName);
+                        $('#statusPanel').text("Создан и выбран короб: " + currentBoxName).fadeIn();
                         updateActiveBoxDisplay();
                     });
                 }
+            });
+
+            $('#boxesContainer').on('click', '.select-box', function () {
+                currentBoxId = $(this).data('boxid');
+                currentBoxName = $(this).data('boxname');
+                $('#statusPanel').removeClass('alert-danger').addClass('alert-secondary')
+                    .text("Выбран короб: " + currentBoxName).fadeIn();
+                updateActiveBoxDisplay();
             });
 
             $('#boxesContainer').on('click', '.delete-box', function () {
@@ -224,6 +222,12 @@
                 });
             });
         });
+
+         setInterval(() => {
+                if (!$('#barcodeInput').is(':focus')) {
+                    $('#barcodeInput').focus();
+                }
+            }, 1000);
     </script>
 </body>
 </html>
