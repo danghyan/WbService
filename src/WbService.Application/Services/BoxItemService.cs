@@ -28,42 +28,34 @@ namespace WbService.Application.Services
 
             if (shipment == null) return new List<BoxDto>();
 
-            var products = new List<ProductItem>
-    {
-        new ProductItem { Barcode = "2036755574365", Brand = "Ester Harmony", ItemName = "Халаты домашние", WbArticle = "96367219", SellerArticle = "BK-Green", Size = "XS-S", Color = "изумрудный", Quantity = 10 },
-        new ProductItem { Barcode = "2036755574372", Brand = "Ester Harmony", ItemName = "Халаты домашние", WbArticle = "96367219", SellerArticle = "BK-Green", Size = "M-L", Color = "изумрудный", Quantity = 10 },
-        new ProductItem { Barcode = "2036755574389", Brand = "Ester Harmony", ItemName = "Халаты домашние", WbArticle = "96367219", SellerArticle = "BK-Green", Size = "XL-XXL", Color = "изумрудный", Quantity = 8 },
-        new ProductItem { Barcode = "2036913699251", Brand = "Ester Harmony", ItemName = "Халаты домашние", WbArticle = "107607857", SellerArticle = "BK-Red", Size = "XS-S", Color = "красный", Quantity = 8 },
-        new ProductItem { Barcode = "2036913699268", Brand = "Ester Harmony", ItemName = "Халаты домашние", WbArticle = "107607857", SellerArticle = "BK-Red", Size = "M-L", Color = "красный", Quantity = 8 },
-        new ProductItem { Barcode = "2036913699275", Brand = "Ester Harmony", ItemName = "Халаты домашние", WbArticle = "107607857", SellerArticle = "BK-Red", Size = "XL-XXL", Color = "красный", Quantity = 5 }
-    };
 
-
-            return shipment.Boxes.Select(b => new BoxDto
-            {
-                Id = b.Id,
-                Name = b.Name,
-                Date = b.Date.ToString("yyyy-MM-dd HH:mm"),
-                Items = b.Items
-                .Join(products,
-                    i => i.BarCode,
-                    p => p.Barcode,
-                    (i, p) => new ItemDto
-                    {
-                        BarCode = i.BarCode,
-                        DataMatrix = i.DataMatrix,
-                        Date = i.Date.ToString("yyyy-MM-dd HH:mm"),
-                        Size = p.Size,
-                        Name = p.SellerArticle
-                    })
-                .OrderByDescending(x => x.Date).ToList()
-            }).OrderByDescending(x => x.Date).ToList();
+            return shipment.Boxes
+                .Select(b => new BoxDto
+                {
+                    Id = b.Id,
+                    Name = b.Name,
+                    Date = b.Date.ToString("yyyy-MM-dd HH:mm"),
+                    Items = b.Items
+                        .Where(i => i.ProductSize != null && i.ProductSize.Product != null)
+                        .Select(i => new ItemDto
+                        {
+                            BarCode = i.BarCode,
+                            DataMatrix = i.DataMatrix,
+                            Date = i.Date.ToString("yyyy-MM-dd HH:mm"),
+                            Size = i.ProductSize.TechSize,
+                            Name = i.ProductSize.Product.VendorCode
+                        })
+                        .OrderByDescending(x => x.Date)
+                        .ToList()
+                })
+                .OrderByDescending(x => x.Date)
+                .ToList();
         }
 
         public async Task<string?> AddItemAsync(int shipmentId, int boxId, string barCode, string dataMatrix)
         {
             if (await _db.Items.AnyAsync(x => x.DataMatrix == dataMatrix))
-                return "Такой DataMatrix уже существует";
+                return "Такой DataMatrix был добавлен в систему!";
 
             var box = await _db.Boxes
                 .Include(b => b.Items)
