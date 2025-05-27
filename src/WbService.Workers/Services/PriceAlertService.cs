@@ -33,7 +33,7 @@ public class PriceAlertService
         var sales = await _db.Sales
             .Include(s => s.ProductSize)
             .ThenInclude(ps => ps.Product)
-            .Where(s => s.Date >= twoDaysAgo && !s.IsNotified && s.FinishedPrice < minPrice)
+            .Where(s => s.Date >= twoDaysAgo && !s.IsNotified && s.ForPay < minPrice)
             .ToListAsync();
 
         foreach (var sale in sales)
@@ -51,7 +51,7 @@ public class PriceAlertService
         var orders = await _db.Orders
             .Include(o => o.ProductSize)
             .ThenInclude(ps => ps.Product)
-            .Where(s => s.Date >= twoDaysAgo && !s.IsNotified && s.FinishedPrice < minPrice)
+            .Where(s => s.Date >= twoDaysAgo && !s.IsNotified && s.ForPay < minPrice)
             .ToListAsync();
 
         foreach (var order in orders)
