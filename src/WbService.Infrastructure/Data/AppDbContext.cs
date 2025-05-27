@@ -14,18 +14,25 @@ public class AppDbContext : DbContext
     public DbSet<Shipment> Shipments => Set<Shipment>();
     public DbSet<Box> Boxes => Set<Box>();
     public DbSet<Item> Items => Set<Item>();
-
     public DbSet<DmRequest> DmRequests { get; set; }
     public DbSet<DmOrder> DmOrders { get; set; }
     public DbSet<Dm> Dms { get; set; }
-
+    public DbSet<Subscriber> Subscribers { get; set; }
+    public DbSet<Setting> Settings { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Subscriber>().ToTable("TgSubscriber");
+        modelBuilder.Entity<Setting>().ToTable("Settings");
+
+
+        modelBuilder.Entity<Order>().ToTable("OperationOrder");
+        modelBuilder.Entity<Sale>().ToTable("OperationSale");
+
         modelBuilder.Entity<Order>()
             .HasOne(o => o.Sale)
             .WithOne(s => s.Order)
-            .HasForeignKey<Order>(o => o.Srid)         // внешний ключ у Order
+            .HasForeignKey<Order>(o => o.Srid)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Order>()
@@ -35,20 +42,17 @@ public class AppDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Sale>()
-            .HasKey(s => s.SaleId); // теперь это основной ключ
+            .HasKey(s => s.SaleId);
 
-
-        //Product 
         modelBuilder.Entity<Product>()
             .HasMany(p => p.Sizes)
             .WithOne(s => s.Product)
             .HasForeignKey(s => s.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
 
-
-        modelBuilder.Entity<Shipment>().ToTable("shipments");
-        modelBuilder.Entity<Box>().ToTable("boxes");
-        modelBuilder.Entity<Item>().ToTable("items");
+        modelBuilder.Entity<Shipment>().ToTable("Shipment");
+        modelBuilder.Entity<Box>().ToTable("ShipmentBox");
+        modelBuilder.Entity<Item>().ToTable("ShipmentItem");
 
         modelBuilder.Entity<Product>(entity =>
         {
@@ -60,6 +64,7 @@ public class AppDbContext : DbContext
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Name).HasColumnName("name");
             entity.Property(e => e.Date).HasColumnName("date");
+            entity.Property(e => e.IsDone).HasColumnName("isdone");
         });
 
         modelBuilder.Entity<Box>(entity =>
@@ -77,7 +82,12 @@ public class AppDbContext : DbContext
             entity.Property(e => e.BarCode).HasColumnName("barcode");
             entity.Property(e => e.DataMatrix).HasColumnName("datamatrix");
             entity.Property(e => e.Date).HasColumnName("date");
+            entity.Property(e => e.ProductSizeId).HasColumnName("productsizeid");
+            entity.Property(e => e.DataMatrixId).HasColumnName("datamatrixid");
         });
+
+        modelBuilder.Entity<Product>().ToTable("Product");
+        modelBuilder.Entity<ProductSize>().ToTable("ProductSize");
 
         modelBuilder.Entity<Box>()
             .HasOne(b => b.Shipment)
@@ -89,6 +99,33 @@ public class AppDbContext : DbContext
             .WithMany(b => b.Items)
             .HasForeignKey(i => i.BoxId);
 
+        // Dm - ProductSize (Many-to-One)
+        modelBuilder.Entity<Dm>()
+            .HasOne(d => d.ProductSize)
+            .WithMany(p => p.Dms)
+            .HasForeignKey(d => d.ProductSizeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Item - ProductSize (Many-to-One)
+        modelBuilder.Entity<Item>()
+            .HasOne(i => i.ProductSize)
+            .WithMany(p => p.Items)
+            .HasForeignKey(i => i.ProductSizeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Item - Dm (One-to-One)
+        modelBuilder.Entity<Item>()
+            .HasOne(i => i.Dm)
+            .WithOne()
+            .HasForeignKey<Item>(i => i.DataMatrixId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // DmRequest - ProductSize (Many-to-One)
+        modelBuilder.Entity<DmRequest>()
+            .HasOne(dr => dr.ProductSize)
+            .WithMany(ps => ps.DmRequests)
+            .HasForeignKey(dr => dr.ProductSizeId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<DmRequest>().ToTable("DmRequest");
         modelBuilder.Entity<DmOrder>().ToTable("DmOrder");

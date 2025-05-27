@@ -33,6 +33,9 @@ namespace Fwb.Core.Entities
         public string Srid { get; set; }
 
         public int? ProductSizeId { get; set; }
+
+        public bool IsNotified { get; set; }
+
         public ProductSize ProductSize { get; set; }
         public Order Order { get; set; }
     }

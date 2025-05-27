@@ -112,6 +112,7 @@ public class SuzApiClient
                     Gtin = req.Gtin,
                     OrderId = orderId,
                     Status = 0,
+                    ProductSizeId = req.ProductSizeId,
                     Created = DateTime.UtcNow
                 });
             }

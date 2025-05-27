@@ -1,6 +1,8 @@
 ﻿using Fwb.Core.Entities;
+using FwbService.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System;
 using WbService.Infrastructure.Data;
 
 [ApiController]
@@ -18,6 +20,14 @@ public class ChzController : Controller
     public IActionResult Index()
     {
         var orders = _db.DmOrders
+            .Select(o => new DmOrderViewModel
+            {
+                OrderId = o.OrderId,
+                Quantity = o.Quantity,
+                Status = o.Status,
+                Created = o.Created,
+                PrintedCount = _db.Dms.Count(dm => dm.OrderId == o.OrderId && dm.IsPrinted)
+            })
             .OrderByDescending(x => x.Created)
             .ToList();
 
@@ -29,13 +39,20 @@ public class ChzController : Controller
     {
         var requests = _db.Dms
             .Where(r => r.OrderId == orderId)
-            .Select(r => new
-            {
-                r.Gtin,
-                r.DataMatrix,
-                r.Status,
-                Created = r.Created.ToString("yyyy-MM-dd HH:mm:ss")
-            }).ToList();
+            .Include(r => r.ProductSize)
+                .ThenInclude(ps => ps.Product)
+           .Select(r => new
+           {
+               ProductPhoto = r.ProductSize.Product.Photo,
+               VendorCode = r.ProductSize.Product.VendorCode,
+               TechSize = r.ProductSize.TechSize,
+               DataMatrix = r.DataMatrix,
+               Status = r.Status,
+               StatusLabel = r.Status == 0 ? "Создан" : r.Status == 1 ? "Активен" : r.Status == 2 ? "Закрыт" : $"Неизвестно ({r.Status})",
+               IsPrinted = r.IsPrinted,
+               Created = r.Created.ToString("yyyy-MM-dd HH:mm:ss")
+           })
+            .ToList();
 
         return Json(requests);
     }
@@ -44,11 +61,19 @@ public class ChzController : Controller
     public async Task<IActionResult> CreateRequest([FromBody] List<DmRequestDto> requests)
     {
         var now = DateTime.UtcNow;
+
         foreach (var req in requests)
         {
+            var productSize = await _db.ProductSizes
+                .FirstOrDefaultAsync(ps => ps.Gtin == req.Gtin);
+
+            if (productSize == null)
+                return BadRequest($"Не найден ProductSize для GTIN: {req.Gtin}");
+
             _db.DmRequests.Add(new DmRequest
             {
                 Gtin = req.Gtin,
+                ProductSizeId = productSize.Id,
                 Quantity = req.Quantity,
                 Status = 0,
                 Created = now
@@ -63,7 +88,8 @@ public class ChzController : Controller
     public IActionResult GetProductSizes()
     {
         var sizes = _db.ProductSizes
-            .Include(x => x.Product)
+            .Where(x => x.Gtin != null)
+            .OrderBy(x => x.Product.VendorCode)
             .Select(x => new
             {
                 Barcode = x.Sku,
@@ -74,8 +100,6 @@ public class ChzController : Controller
                 Title = x.Product.Title,
                 Photo = x.Product.Photo
             })
-            .Where(x => x.Gtin != null)
-            .OrderBy(x => x.VendorCode)
             .ToList();
 
         return Json(sizes);
@@ -86,21 +110,19 @@ public class ChzController : Controller
     {
         var pending = _db.DmRequests
             .Where(r => r.OrderId == null)
-            .Join(_db.ProductSizes.Include(x => x.Product),
-                  r => r.Gtin,
-                  ps => ps.Gtin,
-                  (r, ps) => new
-                  {
-                      VendorCode = ps.Product.VendorCode,
-                      Size = ps.TechSize,
-                      Quantity = r.Quantity,
-                      Created = r.Created.ToString("yyyy-MM-dd HH:mm:ss")
-                  })
+            .Include(r => r.ProductSize)
+                .ThenInclude(ps => ps.Product)
+            .Select(r => new
+            {
+                VendorCode = r.ProductSize.Product.VendorCode,
+                Size = r.ProductSize.TechSize,
+                Quantity = r.Quantity,
+                Created = r.Created.ToString("yyyy-MM-dd HH:mm:ss")
+            })
             .ToList();
 
         return Json(pending);
     }
-
 }
 
 public class DmRequestDto

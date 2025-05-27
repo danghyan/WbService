@@ -24,15 +24,42 @@ namespace WbService.Application.Services
             var shipments = await _db.Shipments
                 .Include(s => s.Boxes)
                     .ThenInclude(b => b.Items)
+                        .ThenInclude(i => i.ProductSize)
                 .ToListAsync();
 
-            return shipments.Select(s => new ShipmentDto
-            {
-                Id = s.Id,
-                Name = s.Name,
-                Date = s.Date,
-                Quantity = s.Boxes.SelectMany(b => b.Items).Count()
-            }).OrderByDescending(x => x.Id).ToList();
+            return shipments
+                .Select(s => new ShipmentDto
+                {
+                    Id = s.Id,
+                    Name = s.Name,
+                    IsDone = s.IsDone,
+                    Date = s.Date,
+                    Quantity = s.Boxes.SelectMany(b => b.Items).Count()
+                })
+                .OrderByDescending(x => x.Id)
+                .ToList();
+        }
+
+        public async Task<ShipmentDto> GetShipment(int shipmentId)
+        {
+            var shipments = await _db.Shipments
+                .Include(s => s.Boxes)
+                    .ThenInclude(b => b.Items)
+                        .ThenInclude(i => i.ProductSize)
+                .ToListAsync();
+
+            return shipments
+                .Select(s => new ShipmentDto
+                {
+                    Id = s.Id,
+                    Name = s.Name,
+                    IsDone = s.IsDone,
+                    Date = s.Date,
+                    Quantity = s.Boxes.SelectMany(b => b.Items).Count()
+                })
+                .OrderByDescending(x => x.Id)
+                .Where(x => x.Id == shipmentId)
+                .First();
         }
 
         public async Task CreateAsync()
@@ -65,7 +92,11 @@ namespace WbService.Application.Services
 
         public async Task DeleteAsync(int id)
         {
-            var shipment = await _db.Shipments.FindAsync(id);
+            var shipment = await _db.Shipments
+                .Include(s => s.Boxes)
+                    .ThenInclude(b => b.Items)
+                .FirstOrDefaultAsync(s => s.Id == id);
+
             if (shipment != null)
             {
                 _db.Shipments.Remove(shipment);

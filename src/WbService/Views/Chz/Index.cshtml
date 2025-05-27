@@ -1,4 +1,4 @@
-﻿@model List<Fwb.Core.Entities.DmOrder>
+﻿@model List<DmOrderViewModel>
 
 @{
     ViewData["Title"] = "CHZ Заказы";
@@ -39,7 +39,7 @@
             <tr>
                 <th style="width: 5%"></th>
                 <th>OrderId</th>
-                <th>Количество</th>
+                <th>Количество (напечатано)</th>
                 <th>Статус</th>
                 <th>Дата</th>
             </tr>
@@ -47,21 +47,22 @@
         <tbody>
             @foreach (var order in Model)
             {
-                <tr class="order-row cursor-pointer" data-order-id="@order.OrderId">
-                    <td class="toggle-cell"><i class="bi bi-chevron-right triangle"></i></td>
-                    <td>@order.OrderId</td>
-                    <td><strong>@order.Quantity</strong></td>
-                    <td>@Html.Raw(GetStatusLabel(order.Status))</td>
-                    <td>@order.Created.ToString("yyyy-MM-dd HH:mm")</td>
-                </tr>
-                <tr class="requests-row d-none no-hover">
-                    <td colspan="5" class="requests-content text-muted">Загрузка...</td>
-                </tr>
+                    <tr class="order-row cursor-pointer" data-order-id="@order.OrderId">
+                        <td class="toggle-cell"><i class="bi bi-chevron-right triangle"></i></td>
+                        <td>@order.OrderId</td>
+                        <td><strong>@order.Quantity</strong> <span class="text-muted small">(напечатано: @order.PrintedCount)</span></td>
+                        <td>@Html.Raw(GetStatusLabel(order.Status))</td>
+                        <td>@order.Created.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
+                    <tr class="requests-row d-none no-hover">
+                        <td colspan="5" class="requests-content text-muted">Загрузка...</td>
+                    </tr>
             }
         </tbody>
     </table>
 </div>
 
+<!-- Модалка для создания заявки -->
 <div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable" style="max-height: 95vh;">
         <div class="modal-content" style="max-height: 95vh; display: flex; flex-direction: column;">
@@ -81,193 +82,179 @@
 </div>
 
 @section Scripts {
-    <style>
-        .cursor-pointer {
-            cursor: pointer;
-        }
+        <style>
+            .cursor-pointer { cursor: pointer; }
+            .order-row:hover { background-color: inherit !important; }
+            .requests-row, .requests-row:hover { background-color: white !important; }
+            .triangle { transition: transform 0.2s; color: #6c757d; font-size: 1rem; }
+            .triangle.expanded { transform: rotate(90deg); }
+            .toggle-cell { text-align: center; width: 5%; }
+            .word-break { word-break: break-all; white-space: normal; }
+            .badge-space { margin-left: 5px; }
+            thead th { position: sticky; top: 0; background-color: #f8f9fa !important; z-index: 1; }
+        </style>
 
-        .order-row:hover {
-            background-color: inherit !important;
-        }
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+        <script>
+            function openModal() {
+                $('#createModal').modal('show');
+                $('#product-list').html('Загрузка...');
 
-        .requests-row, .requests-row:hover {
-            background-color: white !important;
-        }
-
-        .triangle {
-            transition: transform 0.2s;
-            color: #6c757d;
-            font-size: 1rem;
-        }
-
-            .triangle.expanded {
-                transform: rotate(90deg);
-            }
-
-        .toggle-cell {
-            text-align: center;
-            width: 5%;
-        }
-
-        thead th {
-            position: sticky;
-            top: 0;
-            background-color: #f8f9fa !important;
-            z-index: 1;
-        }
-    </style>
-
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script>
-            $(function () {
-        $('#orders-table').on('click', '.order-row', function () {
-            const row = $(this);
-            const orderId = row.data('order-id');
-            const triangle = row.find('.triangle');
-            const detailRow = row.next('.requests-row');
-            const content = detailRow.find('.requests-content');
-
-            const isOpen = !detailRow.hasClass('d-none');
-
-            if (isOpen) {
-                detailRow.addClass('d-none');
-                triangle.removeClass('expanded').removeClass('bi-chevron-down').addClass('bi-chevron-right');
-                return;
-            }
-
-            detailRow.removeClass('d-none');
-            triangle.addClass('expanded').removeClass('bi-chevron-right').addClass('bi-chevron-down');
-            content.text('Загрузка...');
-
-            $.get(`/chz/requests/${orderId}`, function (data) {
-                if (!data.length) {
-                    content.html('<i>Заявки отсутствуют</i>');
-                    return;
-                }
-
-                let html = '<table class="table table-sm table-bordered"><thead><tr><th>GTIN</th><th>DataMatrix</th><th>Статус</th><th>Дата</th></tr></thead><tbody>';
-                data.forEach(x => {
-                    let statusClass = 'bg-light text-dark border';
-                    let label = 'Создан';
-                    if (x.status === 1) { statusClass = 'bg-secondary'; label = 'Активен'; }
-                    else if (x.status === 2) { statusClass = 'bg-dark'; label = 'Закрыт'; }
-
-                    html += `<tr><td>${x.gtin}</td><td>${x.dataMatrix}</td><td><span class="badge ${statusClass}">${label}</span></td><td>${x.created}</td></tr>`;
-                });
-                html += '</tbody></table>';
-                content.html(html);
-            });
-        });
-
-        $(document).on('keydown', function (e) {
-            if (e.key === "Escape") {
-                $('#createModal').modal('hide');
-            }
-        });
-
-                fetch('/chz/pending-requests')
-                .then(res => res.json())
-                .then(data => {
-                    if (data.length > 0) {
-                        $('#pending-wrapper').show();
-                        const tbody = $('#pendingTable tbody');
-                        data.forEach(item => {
-                            tbody.append(`
+                $.get('/chz/product-sizes', function (data) {
+                    let html = `
+                        <div class="table-responsive" style="max-height: 60vh; overflow-y: auto;">
+                        <table class="table table-bordered table-sm" id="product-table">
+                            <thead>
                                 <tr>
-                                    <td>${item.vendorCode}</td>
-                                    <td>${item.size}</td>
-                                    <td>${item.quantity}</td>
-                                    <td>${item.created}</td>
+                                    <th>Фото</th>
+                                    <th>Наименование</th>
+                                    <th>Артикул<br><input class="form-control form-control-sm filter-vendor" placeholder="фильтр" /></th>
+                                    <th>Размер<br><input class="form-control form-control-sm filter-size" placeholder="фильтр" /></th>
+                                    <th>Баркод</th>
+                                    <th>Кол-во</th>
                                 </tr>
-                            `);
+                            </thead>
+                            <tbody>`;
+                    data.forEach(p => {
+                        html += `<tr>
+                            <td><img src="${p.photo}" width="50" class="rounded shadow-sm" /></td>
+                            <td>${p.title}</td>
+                            <td class="vendor">${p.vendorCode}</td>
+                            <td class="size">${p.techSize}</td>
+                            <td>${p.barcode}</td>
+                            <td><input type="number" class="form-control qty-input" data-gtin="${p.gtin}" min="0" /></td>
+                        </tr>`;
+                    });
+                    html += '</tbody></table></div>';
+                    $('#product-list').html(html);
+
+                    $('.filter-vendor, .filter-size').on('input', function () {
+                        const vendor = $('.filter-vendor').val().toLowerCase();
+                        const size = $('.filter-size').val().toLowerCase();
+
+                        $('#product-table tbody tr').each(function () {
+                            const v = $(this).find('.vendor').text().toLowerCase();
+                            const s = $(this).find('.size').text().toLowerCase();
+                            $(this).toggle(v.includes(vendor) && s.includes(size));
+                        });
+                    });
+
+                    $('.qty-input').on('input', function () {
+                        const count = $('.qty-input').filter(function () {
+                            return parseInt($(this).val()) > 0;
+                        }).length;
+                        $('#selected-count').text('Выбрано товаров: ' + count);
+                    });
+
+                    $('.qty-input').first().focus();
+                });
+            }
+
+            function submitRequest() {
+                let items = [];
+                $('.qty-input').each(function () {
+                    const qty = parseInt($(this).val());
+                    if (qty > 0) {
+                        items.push({
+                            Gtin: $(this).data('gtin').toString(),
+                            Quantity: qty
                         });
                     }
                 });
-        });
 
-
-        function openModal() {
-            $('#createModal').modal('show');
-            $('#product-list').html('Загрузка...');
-
-            $.get('/chz/product-sizes', function (data) {
-                let html = `
-                    <div class="table-responsive" style="max-height: 60vh; overflow-y: auto;">
-                    <table class="table table-bordered table-sm" id="product-table">
-                        <thead>
-                            <tr>
-                                <th>Фото</th>
-                                <th>Наименование</th>
-                                <th>Артикул<br><input class="form-control form-control-sm filter-vendor" placeholder="фильтр" /></th>
-                                <th>Размер<br><input class="form-control form-control-sm filter-size" placeholder="фильтр" /></th>
-                                <th>Баркод</th>
-                                <th>Кол-во</th>
-                            </tr>
-                        </thead>
-                        <tbody>`;
-                data.forEach(p => {
-                    html += `<tr>
-                        <td><img src="${p.photo}" width="50" class="rounded shadow-sm" /></td>
-                        <td>${p.title}</td>
-                        <td class="vendor">${p.vendorCode}</td>
-                        <td class="size">${p.techSize}</td>
-                        <td>${p.barcode}</td>
-                        <td><input type="number" class="form-control qty-input" data-gtin="${p.gtin}" min="0" /></td>
-                    </tr>`;
-                });
-                html += '</tbody></table></div>';
-                $('#product-list').html(html);
-
-                $('.filter-vendor, .filter-size').on('input', function () {
-                    const vendor = $('.filter-vendor').val().toLowerCase();
-                    const size = $('.filter-size').val().toLowerCase();
-
-                    $('#product-table tbody tr').each(function () {
-                        const v = $(this).find('.vendor').text().toLowerCase();
-                        const s = $(this).find('.size').text().toLowerCase();
-                        $(this).toggle(v.includes(vendor) && s.includes(size));
-                    });
-                });
-
-                $('.qty-input').on('input', function () {
-                    const count = $('.qty-input').filter(function () {
-                        return parseInt($(this).val()) > 0;
-                    }).length;
-                    $('#selected-count').text('Выбрано товаров: ' + count);
-                });
-
-                $('.qty-input').first().focus();
-            });
-        }
-
-                function submitRequest() {
-            let items = [];
-            $('.qty-input').each(function () {
-                const qty = parseInt($(this).val());
-                if (qty > 0) {
-                    items.push({
-                        Gtin: $(this).data('gtin').toString(),
-                        Quantity: qty
-                    });
+                if (!items.length) {
+                    alert('Укажите хотя бы один товар');
+                    return;
                 }
-            });
 
-            if (!items.length) {
-                alert('Укажите хотя бы один товар');
-                return;
+                $.ajax({
+                    url: '/chz/create-request',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(items),
+                    success: function () {
+                        $('#createModal').modal('hide');
+                        location.reload();
+                    }
+                });
             }
 
-            $.ajax({
-                url: '/chz/create-request',
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(items), // <== чистый массив, без обёртки { requests: ... }
-                success: function () {
-                    $('#createModal').modal('hide');
-                    location.reload();
-                }
-            });
-        }
+            $(function () {
+                $('#orders-table').on('click', '.order-row', function () {
+                    const row = $(this);
+                    const orderId = row.data('order-id');
+                    const triangle = row.find('.triangle');
+                    const detailRow = row.next('.requests-row');
+                    const content = detailRow.find('.requests-content');
 
-    </script>
+                    const isOpen = !detailRow.hasClass('d-none');
+
+                    if (isOpen) {
+                        detailRow.addClass('d-none');
+                        triangle.removeClass('expanded').removeClass('bi-chevron-down').addClass('bi-chevron-right');
+                        return;
+                    }
+
+                    detailRow.removeClass('d-none');
+                    triangle.addClass('expanded').removeClass('bi-chevron-right').addClass('bi-chevron-down');
+                    content.text('Загрузка...');
+
+                    $.get(`/chz/requests/${orderId}`, function (data) {
+                        if (!data.length) {
+                            content.html('<i>Заявки отсутствуют</i>');
+                            return;
+                        }
+
+                        let html = '<table class="table table-sm table-bordered"><thead><tr><th>Фото</th><th>Товар</th><th>DataMatrix</th><th>Статус</th><th>Дата</th></tr></thead><tbody>';
+                        data.forEach(x => {
+                            let dataMatrixFormatted = x.dataMatrix.replace(/\u001D/g, '[GS]');
+                            let statusClass = 'badge bg-light text-dark border';
+                            if (x.status === 1) statusClass = 'badge bg-secondary';
+                            else if (x.status === 2) statusClass = 'badge bg-dark';
+
+                            let printedBadge = '';
+                            if (x.isPrinted === true) {
+                                printedBadge = `<span class="badge bg-success badge-space" style="margin-left:0px;">Напечатан</span>`;
+                            }
+
+                            html += `<tr>
+                                <td><img src="${x.productPhoto}" width="50" class="rounded shadow-sm" /></td>
+                                <td>
+                                    <strong>${x.vendorCode}</strong><br>
+                                    <small>${x.techSize}</small>
+                                </td>
+                                <td class="word-break">${dataMatrixFormatted}</td>
+                                <td>
+                                    <span class="${statusClass}">${x.statusLabel}</span>
+                                    ${printedBadge}
+                                </td>
+                                <td>${x.created}</td>
+                            </tr>`;
+                        });
+                        html += '</tbody></table>';
+                        content.html(html);
+
+                    });
+                });
+
+                fetch('/chz/pending-requests')
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.length > 0) {
+                            $('#pending-wrapper').show();
+                            const tbody = $('#pendingTable tbody');
+                            data.forEach(item => {
+                                tbody.append(`
+                                    <tr>
+                                        <td>${item.vendorCode}</td>
+                                        <td>${item.size}</td>
+                                        <td>${item.quantity}</td>
+                                        <td>${item.created}</td>
+                                    </tr>
+                                `);
+                            });
+                        }
+                    });
+            });
+        </script>
 }

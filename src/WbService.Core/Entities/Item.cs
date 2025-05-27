@@ -13,7 +13,11 @@ namespace Fwb.Core.Entities
         public string BarCode { get; set; } = string.Empty;
         public string DataMatrix { get; set; } = string.Empty;
         public DateTime Date { get; set; }
+        public int ProductSizeId { get; set; }
+        public int DataMatrixId { get; set; }
 
         public Box Box { get; set; } = null!;
+        public ProductSize ProductSize { get; set; }
+        public Dm Dm { get; set; }
     }
 }

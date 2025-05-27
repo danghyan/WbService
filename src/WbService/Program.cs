@@ -27,19 +27,29 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IShipmentService, ShipmentService>();
 builder.Services.AddScoped<IBoxItemService, BoxItemService>();
 
+//Tg
+builder.Services.AddScoped<TelegramService>();
+builder.Services.AddScoped<PriceAlertService>();
+
 
 //Custom services
 builder.Services.AddScoped<WbImporter>();
 builder.Services.AddSingleton<IWbApiClient>(_ =>
     new WbApiClient(builder.Configuration["WbToken"]));
+
+//Hosted
 builder.Services.AddHostedService<WbSyncWorker>();
+builder.Services.AddHostedService<TgWorker>();
 
 // Настройка Kestrel перенесена после конфигурации builder
-var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-builder.WebHost.ConfigureKestrel(options =>
+if (!builder.Environment.IsDevelopment())
 {
-    options.ListenAnyIP(int.Parse(port));
-});
+    var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+    builder.WebHost.ConfigureKestrel(options =>
+    {
+        options.ListenAnyIP(int.Parse(port));
+    });
+}   
 var app = builder.Build();
 
 // Middlewares

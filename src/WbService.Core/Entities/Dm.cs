@@ -14,6 +14,11 @@ namespace Fwb.Core.Entities
         public string? DataMatrix { get; set; }
         public Guid OrderId { get; set; }
         public int Status { get; set; }
+        public bool IsPrinted { get; set; }
+
+        public int ProductSizeId { get; set; }
+
         public DateTime Created { get; set; }
+        public ProductSize ProductSize { get; set; }
     }
 }

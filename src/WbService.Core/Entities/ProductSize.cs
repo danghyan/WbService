@@ -17,4 +17,7 @@ public class ProductSize
 
     public ICollection<Sale> Sales { get; set; }
     public ICollection<Order> Orders { get; set; }
+    public ICollection<Dm> Dms { get; set; }
+    public ICollection<DmRequest> DmRequests { get; set; }
+    public ICollection<Item> Items { get; set; }
 }

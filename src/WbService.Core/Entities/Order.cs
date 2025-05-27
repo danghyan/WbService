@@ -40,6 +40,9 @@ namespace Fwb.Core.Entities
 
         // 🔗 Связь с ProductSize
         public int? ProductSizeId { get; set; }
+
+        public bool IsNotified { get; set; }
+
         public ProductSize ProductSize { get; set; }
         public Sale Sale { get; set; }
     }

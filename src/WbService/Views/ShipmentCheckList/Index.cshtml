@@ -25,6 +25,7 @@
                     <th>Название</th>
                     <th>Дата</th>
                     <th>Количество товаров</th>
+                    <th>Статус</th>
                     <th></th>
                 </tr>
             </thead>
@@ -50,6 +51,12 @@
                             </td>
                             <td>${s.date}</td>
                             <td>${s.quantity}</td>
+                            <td>
+                              <span class="badge ${s.isDone ? 'bg-warning text-dark' : 'bg-success'}">
+                                ${s.isDone ? 'Закрыт' : 'Открыт'}
+                              </span>
+                            </td>
+
                             <td>
                                 <button class="btn btn-sm btn-outline-danger delete-shipment" data-id="${s.id}" title="Удалить">x</button>
                             </td>
