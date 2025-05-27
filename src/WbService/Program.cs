@@ -42,14 +42,11 @@ builder.Services.AddHostedService<WbSyncWorker>();
 builder.Services.AddHostedService<TgWorker>();
 
 // Настройка Kestrel перенесена после конфигурации builder
-if (!builder.Environment.IsDevelopment())
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+builder.WebHost.ConfigureKestrel(options =>
 {
-    var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-    builder.WebHost.ConfigureKestrel(options =>
-    {
-        options.ListenAnyIP(int.Parse(port));
-    });
-}   
+    options.ListenAnyIP(int.Parse(port));
+});
 var app = builder.Build();
 
 // Middlewares
