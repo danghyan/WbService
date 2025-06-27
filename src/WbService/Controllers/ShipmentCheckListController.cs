@@ -1,4 +1,5 @@
 ﻿using Fwb.Core.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WbService.Application.Interfaces;
 using WbService.Application.Services;
@@ -7,6 +8,7 @@ namespace FwbService.Controllers
 {
     [Route("[controller]")]
     [ApiController]
+    [Authorize]
     public class ShipmentCheckListController : Controller
     {
         private readonly IShipmentService _shipmentService;

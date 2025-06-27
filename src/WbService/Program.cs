@@ -12,6 +12,14 @@ using WbService.Workers.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddAuthentication("MyCookieAuth")
+    .AddCookie("MyCookieAuth", options =>
+    {
+        options.LoginPath = "/Account/Login"; // страница входа
+    });
+
+builder.Services.AddAuthorization();
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
@@ -48,6 +56,10 @@ builder.WebHost.ConfigureKestrel(options =>
     options.ListenAnyIP(int.Parse(port));
 });
 var app = builder.Build();
+
+// Включаем аутентификацию и авторизацию
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Middlewares
 if (!app.Environment.IsDevelopment())

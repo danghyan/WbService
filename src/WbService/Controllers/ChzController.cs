@@ -3,9 +3,11 @@ using FwbService.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
+using Microsoft.AspNetCore.Authorization;
 using WbService.Infrastructure.Data;
 
 [ApiController]
+[Authorize]
 [Route("chz")]
 public class ChzController : Controller
 {

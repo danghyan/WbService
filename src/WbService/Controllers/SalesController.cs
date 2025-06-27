@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Fwb.Core.Entities;
+using Microsoft.AspNetCore.Authorization;
 using WbService.Infrastructure.Data;
 using WbService.Application.Models;
 
 namespace WbService.Web.Controllers;
 
+[Authorize]
 public class SalesController : Controller
 {
     private readonly AppDbContext _db;
