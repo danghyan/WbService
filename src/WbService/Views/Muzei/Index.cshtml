@@ -234,8 +234,7 @@
   justify-content: center;
 }
 .login-logo-block {
-  margin-bottom: 140px;
-  margin-top: -50px;
+  margin-bottom: 50px;
   text-align: center;
   display: flex;
   flex-direction: row;
@@ -547,6 +546,16 @@ window.MUSEUM_DATA = {
     $('#code-input').on('keypress', function(e){
         if(e.which === 13) $('#auth-btn').click();
     });
+      $("#code-input").on('blur', function() {
+        setTimeout(function(){
+          window.scrollTo({top: 0, behavior: "smooth"});
+        }, 50);
+      });
+      $("#goto-exhibit-input").on('blur', function() {
+        setTimeout(function(){
+          window.scrollTo({top: 0, behavior: "smooth"});
+        }, 70);
+      });
     if(codeFromUrl) $('#auth-btn').click();
 }
 
@@ -680,14 +689,30 @@ $("#header").show();
         });
 
         // избранное добавление/удаление
-        $(".fav-btn").off().on('click', function(e){
-            e.stopPropagation(); e.preventDefault();
-            let btn = $(this);
-            let id = Number(btn.attr("data-fav"));
-            toggleFav(id);
-            updateFavStar(btn, id);     // только свою звездочку
-            updateFavBlock();           // и блок избранного если он есть
-        });
+      $(".fav-btn").off().on('click', function(e){
+        e.stopPropagation(); e.preventDefault();
+        let btn = $(this);
+        let id = Number(btn.attr("data-fav"));
+        let wasEmpty = favorites.length === 0;
+        toggleFav(id);
+
+        // Если был пустой список избранного и стало не пусто — перерисовать меню
+        if (wasEmpty && favorites.length > 0) {
+          renderMenu();
+          setTimeout(function(){
+            $(`[data-fav="${id}"]`).focus();
+          }, 30);
+          return;
+        }
+        // Если стало 0 — перерисовать меню, чтобы убрать блок избранного
+        if (!wasEmpty && favorites.length === 0) {
+          renderMenu();
+          return;
+        }
+
+        updateFavStar(btn, id);     // только свою звездочку
+        updateFavBlock();           // и блок избранного если он есть
+      });
 
         // обработчик экспонатов в открытых категориях
         $(".category-block:not(.disabled) .exhibit-list-link").click(function(e){
