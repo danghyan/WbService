@@ -19,7 +19,7 @@ public class AccountController : Controller
     public async Task<IActionResult> Login(string username, string password)
     {
         // Простейшая проверка логина и пароля
-        if (username == "admin" && password == "123")
+        if (username == "admin" && password == "1234")
         {
             var claims = new List<Claim>
             {
