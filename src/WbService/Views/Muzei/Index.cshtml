@@ -1,103 +1,784 @@
-﻿@using WbService.Application.Models
-@model SalesOrdersViewModel
-@{
-    ViewData["Title"] = "Последние продажи и заказы";
-}
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Звенигородский музей — Аудиогид</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap + Montserrat -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,600,700&display=swap" rel="stylesheet">
 
-<style>
-    .article {
-        color: #0d6efd;
-        font-weight: bold;
-    }
+    <link rel="preload" as="image" href="https://rusmuseumvrm.ru/data/collections/old_russian_art/chasha._konec_xvii_veka._bk-3142/19384_foto_1_03.jpg">
+    <link rel="preload" as="image" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPRObI_Jx0jK2KgGfylKJEFa5vcJg4xJIsdg&s">
+    <link rel="preload" as="image" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTglVyvvZL014HXdNjWtbCaZBKmLXuLEm5gtw&s">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" ></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        html,body { background: #e7e6e3; color: #222; font-family: 'Montserrat', Arial, sans-serif; font-size: 1rem; }
+        #header {
+            background: #28364b; color: #fff; min-height: 82px;
+            display: flex; align-items: center; box-shadow: 0 2px 7px #2222;
+            margin-bottom: 2.2rem; padding: 0;
+            position: relative; justify-content: flex-start;
+        }
+        #museum-logo {
+            height: 62px; width: 62px; margin: 0 12px 0 22px; display: block; min-width: 62px;
+        }
+        #museum-title {
+            display: flex; flex-direction: column; justify-content: center;
+            font-family: 'Montserrat', Arial, sans-serif;
+            font-size: 1.05rem; font-weight: 600; color: #fff;
+            line-height: 1.12; letter-spacing: 0.02em; text-transform: uppercase;
+            margin-right: 12px;
+        }
+        #museum-title span { font-size: 0.82rem; font-weight: 500; line-height: 1.05; opacity: 0.92; margin-bottom: 2px; letter-spacing: 0.01em;}
+        .header-right {
+            margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; margin-right: 22px; min-width:88px;
+        }
+        .timer-badge {
+            background: #33466a;
+            color: #dde2ef;
+            border-radius: 8px;
+            font-size: 0.81rem;
+            font-weight: 600;
+            padding: 4px 17px;
+            margin-bottom: 7px;
+            margin-top: 8px;
+            letter-spacing: 0.03em;
+            min-width:68px;
+            text-align:center;
+            box-shadow: 0 1px 7px #2529480a;
+            opacity: 0.96;
+            user-select: none;
+            display:inline-block;
+        }
+        .package-badge {
+            background: #33466a;
+            color: #dde2ef;
+            border-radius: 8px;
+            font-size: 0.79rem;
+            font-weight: 600;
+            padding: 4px 17px;
+            margin-bottom: 0px;
+            letter-spacing: 0.03em;
+            user-select: none;
+            box-shadow: 0 1px 6px #21294714;
+            min-width:68px;
+            text-align:center;
+            display:inline-block;
+            opacity: 0.96;
+        }
+        @@media (max-width:700px) {
+        #header {margin-bottom:1.1rem;}
+        #museum-logo {height:36px;width:36px;margin:0 5px 0 6px;}
+        #museum-title {font-size:0.81rem; margin-right:5px;}
+        #museum-title span {font-size:0.62rem;}
+        .header-right {margin-right:7px; min-width:44px;}
+        .package-badge, .timer-badge {font-size:0.69rem; padding:2.5px 7px; min-width:44px;}
+        }
+        .main-block {
+            background: #fff; border-radius: 19px; box-shadow: 0 2px 16px #c1c4ce29;
+            margin-bottom: 2rem; padding: 1.1rem 1rem 1.2rem 1rem;
+            max-width: 540px; margin-left:auto; margin-right:auto;
+        }
+        .exhibit-list-link {
+            text-decoration: none; color: #28364b; display: flex; align-items: center;
+            padding: 15px 0; font-size: 1.02rem;
+            border-bottom: 1px solid #ececec;
+            transition: background .15s, color .13s;
+            font-family: 'Montserrat', Arial, sans-serif;
+            border-radius: 10px; margin-bottom: 2px;
+            font-weight: 600; box-shadow: none;
+            cursor: pointer; background: none;
+            position: relative;
+        }
+        .exhibit-list-link:last-child { border-bottom: none; }
+        .exhibit-list-link:hover, .exhibit-list-link:focus {
+            background: #e3e8f1;
+            color: #1b345f;
+            text-decoration: none;
+        }
+        .exhibit-img-list {
+            width: 44px; height: 44px; object-fit: cover;
+            border-radius: 10px; margin-right: 18px; box-shadow: 0 1px 6px #e5e9ef44;
+            border: 1.2px solid #ececec;
+        }
+        .fav-btn {
+            margin-left: auto; color: #bdbec5; background: none; border: none; outline: none;
+            font-size: 1.31rem; display: flex; align-items: center; transition: color .15s;
+            padding: 0 8px 0 10px; cursor: pointer;
+        }
+        .exhibit-list-link .fav-btn.selected { color: #f6c44b; }
+        .fav-btn:active { color: #ffe18b; }
+        .category-block {
+            background: #fff; border-radius: 18px; padding: 0.6rem 1.1rem 1.3rem 1.1rem;
+            margin-bottom: 1.1rem; box-shadow: 0 2px 12px #d2d2e019;
+            position: relative; transition: box-shadow .15s;
+            opacity:1;
+        }
+        .category-block.disabled {
+            opacity: 0.57;
+            background: #ececf3 !important;
+            pointer-events: all; filter: grayscale(0.18);
+            cursor: pointer;
+        }
+        .category-block.disabled:after {
+            content: "";
+            position: absolute; inset: 0; border-radius:18px;
+            background: #fff6 0.18;
+            pointer-events: none;
+        }
+        .category-title {
+            color: #253658; font-weight: 700; font-size: 1.08rem;
+            letter-spacing: 0.01em; margin-bottom: 0.7rem; margin-top: 0.2rem;
+            text-transform: uppercase; font-family: 'Montserrat';
+        }
+        .category-locked-msg {
+            font-size: 0.99rem; font-style: italic; color: #59657d;
+            margin-top: 2px; margin-left: 3px; margin-bottom: 6px;
+        }
+        .category-block.disabled .exhibit-list-link,
+        .category-block.disabled .exhibit-img-list {
+            pointer-events: none;
+        }
+        .category-block.disabled .exhibit-list-link {
+            background: none !important; color: #7d869a !important; border-bottom: 1px solid #dde3e7;
+            filter: grayscale(0.19); box-shadow: none;
+        }
+        .category-block.disabled .exhibit-img-list {
+            filter: grayscale(0.35); border-color: #ddd !important;
+        }
+        .exhibit-title { color: #273555; font-weight: 700; font-size: 1.14rem; margin-bottom: 0.3rem;}
+        .audio-cover { max-width: 100%; border-radius: 14px; margin-bottom: 1rem; box-shadow: 0 2px 10px #e8eef8;}
+        .exhibit-desc {background: #e3e8f1; border-radius: 12px; padding: 15px 13px 13px 15px; font-size:1.12rem; color:#283242; margin-bottom:0.8rem; line-height:1.65;}
+        .search-block, .search-block-exhibit {
+            background: #fff;
+            border-radius: 17px;
+            box-shadow: 0 2px 16px #c1c4ce19;
+            padding: 1rem 1rem 0.6rem 1rem;
+            max-width: 480px;
+            margin: 0 auto 2rem auto;
+            display: flex; align-items: center; gap: 0.6rem;
+            width: 100%;
+        }
+        .search-block input, .search-block-exhibit input {font-size: 1.03em; border-radius:8px;}
+        .search-block .btn, .search-block-exhibit .btn, .back-btn {height: 38px; padding:0 13px; display: flex; align-items: center; justify-content: center;}
+        .back-btn {
+            background: #e3e8f1; color: #4666a7 !important; font-weight: 600;
+            font-size: 0.98rem; font-family: Montserrat; border-radius: 7px; border: none;
+            box-shadow: none; margin-right: 9px; transition: background .12s, color .12s;
+            width: 95px; /* одинаковая ширина с поиском */
+            justify-content: center;
+        }
+        .back-btn svg {width: 1.09em; height: 1.09em;}
+        .back-btn:hover, .back-btn:focus {background: #d0d8e7; color: #28364b;}
+        .search-block-exhibit {gap:0.7rem;margin-bottom:2rem;margin-top:0;}
+        #footer {
+            background: #232e3f;
+            color: #e7e6e3;
+            font-size: 1.04rem;
+            text-align: center;
+            padding: 18px 6px 13px 6px;
+            margin-top: 3.2rem;
+            letter-spacing:0.01em;
+            font-family: 'Montserrat',Arial,sans-serif;
+        }
+        .footer-contact {color:#ffffff;text-decoration:underline;}
+        .footer-contact:hover {text-decoration:underline; color:#b1d4ff;}
+        .footer-btn {
+            background: none; border: none; color: #e7e6e3; font-family: inherit;
+            text-decoration: underline; font-size: inherit; font-weight: 600; margin-left: 16px; padding: 0;
+            cursor: pointer; transition:color .12s;
+        }
+        .footer-btn:hover { color: #b1d4ff; text-decoration:underline;}
+        @@media (max-width: 700px) {
+        #header {margin-bottom:1.1rem;}
+        #museum-logo {height:36px;width:36px;margin:0 5px 0 6px;}
+        #museum-title {font-size:0.75rem; margin-right:3px;}
+        #museum-title span {font-size:0.59rem;}
+        .header-right {margin-right:7px; min-width:44px;}
+        .package-badge, .timer-badge {font-size:0.66rem; padding:2.5px 7px; min-width:44px;}
+        .main-block {padding: 0.7rem 0.2rem 0.7rem 0.2rem;}
+        .exhibit-img-list {width:32px;height:32px;margin-right:8px;}
+        .audio-cover {border-radius:10px;}
+        .category-title {font-size:0.95rem;}
+        .category-block {padding:0.55rem 0.4rem 1.15rem 0.4rem;}
+        .search-block, .search-block-exhibit {padding: 0.7rem 0.3rem;}
+        #footer .footer-contact {display:inline;}
+        #footer .footer-contact.email {display:block; margin-top:7px;}
+        }
+        @@media (max-width:440px) {
+        #footer .footer-contact {display:inline;}
+        #footer .footer-contact.email {display:block; margin-top:7px;}
+        }
+        .fav-btn {
+            margin-left: auto; color: #bdbec5; background: none; border: none; outline: none;
+            font-size: 1.31rem; display: flex; align-items: center; transition: color .15s;
+            padding: 0 8px 0 10px; cursor: pointer;
+        }
+        .exhibit-list-link .fav-btn.selected { color: #f6c44b; }
+        .fav-btn:active { color: #ffe18b; }
+        body.login-bg {
+            background: #28364b !important;
+            min-height: 100vh;
+        }
+        .login-auth-wrap {
+            min-height: 100vh;
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-logo-block {
+            margin-bottom: 50px;
+            text-align: center;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .login-logo-block img {
+            width: 64px; height: 64px; display: block;
+        }
+        .login-logo-block .museum-title {
+            color: #fff; font-family: Montserrat,sans-serif; font-weight: 700;
+            font-size: 1.15rem; letter-spacing: 0.02em; line-height: 1.16;
+            text-align: left;
+            margin: 0;
+        }
+        .login-block {
+            border-radius: 0px !important;
+            box-shadow: 0 3px 30px #1b284850;
+            padding: 2.1rem 1.1rem 1.7rem 1.1rem;
+            min-width: 250px; max-width: 340px; width: 100%;
+            margin: 0 auto;
+            text-align: center;
+            border: none;
+        }
+        .login-block .btn {
+            font-weight: 600;
+            font-family: Montserrat;
+        }
+        .login-block .btn-login {
+            background: #E07A5F;
+            border: none;
+            color: #fff;
+        }
+        .login-block .btn-how {
+            background: none;
+            border: none;
+            color: #4666a7;
+            text-decoration: underline;
+            margin-top: 10px;
+            font-weight: 600;
+            font-size: 1.02rem;
+        }
+        @@media (max-width: 600px) {
+        .login-block { padding: 1.2rem 0.4rem 1.1rem 0.4rem;}
+        .login-logo-block img {width:44px;height:44px;}
+        .login-logo-block .museum-title {font-size:0.89rem;}
+        }
+        .login-block .btn-how{
+            color: #E07A5F;
+        }
 
-    .product-img {
-        height: 60px;
-        border-radius: 4px;
-        object-fit: contain;
-    }
 
-    .low-price {
-        color: red !important;
-        font-weight: bold;
-    }
+    </style>
+</head>
+<body>
+<script>
+    window.MUSEUM_DATA = {
+        categories: [
+            {
+                name: "Постоянная экспозиция",
+                key: "main",
+                available: true,
+                exhibits: [1,2,3,4,5]
+            },
+            {
+                name: "Временная выставка",
+                key: "temp",
+                available: false,
+                exhibits: [6,7]
+            },
+            {
+                name: "Выставка \"Новый взгляд\"",
+                key: "nv",
+                available: false,
+                exhibits: [8]
+            },
+            {
+                name: "Избранное",
+                key: "fav",
+                available: false,
+                exhibits: []
+            }
+        ],
+        exhibits: [
+            { id: 1, title: "Чаша XVII века", image: "https://rusmuseumvrm.ru/data/collections/old_russian_art/chasha._konec_xvii_veka._bk-3142/19384_foto_1_03.jpg", audio: "http://mp3.classic-music.ru/music/mozart/s40-1.mp3", text: "Серебряная чаша из усадебной коллекции — редкий памятник прикладного искусства XVII века. Такая посуда встречалась только в семьях знатных бояр, где серебро было не только предметом роскоши, но и символом достатка. На чаше сохранились оригинальные клейма мастера и тончайший орнамент, выполненный в технике гравировки. Чаша использовалась для торжественных церемоний и была найдена при археологических раскопках в центре старого Звенигорода." },
+            { id: 2, title: "Икона Николая", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPRObI_Jx0jK2KgGfylKJEFa5vcJg4xJIsdg&s", audio: "http://mp3.classic-music.ru/music/mozart/s40-1.mp3", text: "Икона святителя Николая Чудотворца — выдающийся пример звенигородской школы иконописи XVIII века. На иконе видны тонкие детали письма, сохранившиеся краски и традиционный иконографический стиль. Эта икона долгие годы находилась в одном из храмов города и сыграла значительную роль в жизни местного прихода, о чём свидетельствуют записи в церковных летописях." },
+            { id: 3, title: "Кокошник XIX в.", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTglVyvvZL014HXdNjWtbCaZBKmLXuLEm5gtw&s", audio: "http://mp3.classic-music.ru/music/mozart/s40-1.mp3", text: "Женский кокошник — часть праздничного костюма звенигородских купчих. Этот экземпляр датируется серединой XIX века и украшен жемчугом, стеклярусом и золотным шитьём. Подобные головные уборы передавались по наследству и являлись гордостью семей. Кокошник отражает эстетические вкусы эпохи и мастерство народных умельцев." },
+            { id: 4, title: "Монета Ивана IV", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBzhSswR-RUDqTwgDo8JdZxuOyEiT-JrhBTg&s", audio: "http://mp3.classic-music.ru/music/mozart/s40-1.mp3", text: "Серебряная монета XVI века, выпущенная во времена Ивана Грозного, была найдена на территории древнего городища. На аверсе изображён двуглавый орёл — государственный символ, на реверсе — надписи кириллицей. Подобные монеты были в обороте на всём протяжении Московского государства и ценились благодаря высокому содержанию серебра." },
+            { id: 5, title: "Портрет Юсупова", image: "https://hermitagemuseum.org/api/files/fshow?needlePath=%2Fapi%2Fspf%2F1s4sDWaV4DWOJyGLaEnG7DTGOXYfYhA6aDrCo5uVxBmlWyEPwonoTNbOt8hj1V9Q.jpg%3Fw%3D1600%26h%3D1600", audio: "http://mp3.classic-music.ru/music/mozart/s40-1.mp3", text: "Портрет князя Юсупова написан неизвестным итальянским художником XIX века для одной из усадеб Подмосковья. Картина выполнена в стиле классицизма и долгое время украшала парадную гостиную. Сегодня портрет служит иллюстрацией тесных связей между Россией и Европой и открывает нам личные истории дворянских фамилий." },
+            { id: 6, title: "Медная лампада", image: "https://basket-11.wbbasket.ru/vol1650/part165043/165043337/images/big/1.webp", audio: "https://cdn.pixabay.com/audio/2023/04/12/audio_1293e606e1.mp3", text: "Медная лампада XV века — церковный светильник, который освещал монастырские службы в Саввино-Сторожевском монастыре. Предмет уникален благодаря сохранившимся элементам древнего крепления и чеканному рисунку по металлу. Такие лампады зажигались только по особым случаям и считались реликвиями монастыря." },
+            { id: 7, title: "Книга XVII века", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1p980hw4TT0SYStDqSpAJkHdkoXDYnB7m9w&s", audio: "https://cdn.pixabay.com/audio/2023/04/22/audio_12b7510e06.mp3", text: "Рукописная книга на бересте — редкий памятник книжной культуры XVII века. Содержит молитвы, наставления и записи о жизни звенигородских монахов. Орнамент и стиль письма свидетельствуют о высокой культуре местного скриптория. Книга дошла до нас почти в первозданном виде, что уникально для подобных рукописей." },
+            { id: 8, title: "Колокол XVIII века", image: "https://rusmuseumvrm.ru/data/collections/old_russian_art/chasha._konec_xvii_veka._bk-3142/19384_foto_1_03.jpg", audio: "https://cdn.pixabay.com/audio/2023/04/12/audio_1293e606e1.mp3", text: "Колокол из звоницы XVIII века — важный экспонат, отлитый на заказ для городского собора. Его чистый и мощный звук долгое время созывал жителей на службы и праздники. На поверхности можно рассмотреть старинные надписи и клейма мастера-литейщика." }
+        ],
+        validCodes: ["1234", "5678", "ABCD"],
+        sessionSeconds: 15 * 60
+    };
+</script>
+<div id="header">
+    <img id="museum-logo" src="https://zvenmuseum.ru/wp-content/uploads/2023/09/logo-without-text.svg" alt="logo">
+    <div id="museum-title">
+        <span>ЗВЕНИГОРОДСКИЙ</span>
+        <span>ГОСУДАРСТВЕННЫЙ</span>
+        <span>МУЗЕЙ-ЗАПОВЕДНИК</span>
+    </div>
+    <div class="header-right">
+        <span class="timer-badge" id="timer-badge" style="display:none; margin-top: 0px;"></span>
+        <span class="package-badge">Пакет 1</span>
+    </div>
+</div>
+<div class="container pb-2">
+    <div id="main-content"></div>
+</div>
+<div id="footer">
+    <div>
+        Телефон: <a href="tel:+74962253876" class="footer-contact">+7 (496) 225-38-76</a>
+        &nbsp; | &nbsp;
+        <span class="footer-contact email">E-mail: <a href="mailto:info@zvenmuseum.ru" class="footer-contact">info@zvenmuseum.ru</a></span>
+        <button class="footer-btn" id="show-how-btn" type="button">Как пользоваться</button>
+    </div>
+</div>
 
-    .highlight-today td {
-        background-color: #e7f3ff !important;
-    }
-</style>
-
-<div class="container mt-5">
-    <div class="row">
-        <div class="col-md-6">
-            <h4 class="mb-3">Заказы за последние 2 дня</h4>
-            <table class="table table-striped table-bordered table-hover">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Фото</th>
-                        <th>Артикул</th>
-                        <th>Размер</th>
-                        <th>Дата</th>
-                        <th>Цена</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var order in Model.Orders.OrderByDescending(o => o.Date))
-                    {
-                        var isToday = order.Date.Date == DateTime.Today;
-                        <tr class="@(isToday ? "highlight-today" : "")">
-                            <td>
-                                @if (!string.IsNullOrEmpty(order.ProductSize?.Product?.Photo))
-                                {
-                                    <img src="@order.ProductSize.Product.Photo" class="product-img" />
-                                }
-                            </td>
-                            <td class="article">@order.SupplierArticle</td>
-                            <td>@order.ProductSize?.TechSize</td>
-                            <td>@order.Date.ToString("yyyy-MM-dd HH:mm")</td>
-                            <td class="@(order.FinishedPrice < 1200 ? "low-price" : "")">
-                                @order.FinishedPrice ₽
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-
-        <div class="col-md-6">
-            <h4 class="mb-3">Продажи за последние 2 дня</h4>
-            <table class="table table-striped table-bordered table-hover">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Фото</th>
-                        <th>Артикул</th>
-                        <th>Размер</th>
-                        <th>Дата</th>
-                        <th>Цена</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var sale in Model.Sales.OrderByDescending(s => s.Date))
-                    {
-                        var isToday = sale.Date.Date == DateTime.Today;
-                        <tr class="@(isToday ? "highlight-today" : "")">
-                            <td>
-                                @if (!string.IsNullOrEmpty(sale.ProductSize?.Product?.Photo))
-                                {
-                                    <img src="@sale.ProductSize.Product.Photo" class="product-img" />
-                                }
-                            </td>
-                            <td class="article">@sale.SupplierArticle</td>
-                            <td>@sale.ProductSize?.TechSize</td>
-                            <td>@sale.Date.ToString("yyyy-MM-dd HH:mm")</td>
-                            <td class="@(sale.FinishedPrice < 1200 ? "low-price" : "")">
-                                @sale.FinishedPrice ₽
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+<!-- Модалка инструкция -->
+<div class="modal fade" id="instructionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <b>Как пользоваться аудиогидом:</b><br>
+                <span class="text-secondary" style="font-size:0.97rem;">
+        Подойдите к экспонату, <b>найдите снизу справа табличку с номером</b> и введите номер в поле.<br>
+        <img style="max-width: 100%;" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGhzaTYxZG5uNm42aDVldnllNW0yZXJoaDdyazFtcXpjZjU2dzd5MyZjdD1n/mAg0PYIfoqIdmAe3vI/giphy.gif" class="how-gif" alt="Пример"><br>
+        После этого вы попадёте на страницу экспоната, где можно включить аудиогид и узнать детали.
+        </span>
+                <div class="d-grid gap-2 mt-3">
+                    <button type="button" class="btn btn-primary" style="background:#4666a7;border:none;font-weight:600;" data-bs-dismiss="modal">Понятно</button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
+<!-- Модалка про закрытый пакет -->
+<div class="modal fade" id="lockedModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <b>Доступ ограничен</b>
+                <div style="margin:18px 0 10px 0;color:#7c818c;">
+                    Открыть доступ к этому разделу можно только купив "Полный пакет" на кассе музея.
+                </div>
+                <div class="d-grid gap-2 mt-3">
+                    <button type="button" class="btn btn-primary" style="background:#4666a7;border:none;font-weight:600;" data-bs-dismiss="modal">Понятно</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const DATA = window.MUSEUM_DATA;
+        let sessionEnd = null, sessionTimer = null, authCode = null;
+        let favorites = loadFavorites();
+
+        function loadFavorites() {
+            try { return JSON.parse(localStorage.zven_favs || "[]"); } catch{ return []; }
+        }
+        function saveFavorites(arr) {
+            localStorage.zven_favs = JSON.stringify(arr);
+            favorites = arr;
+        }
+        function isFav(id) { return favorites.indexOf(id) !== -1; }
+        function toggleFav(id) {
+            let idx = favorites.indexOf(id);
+            if(idx === -1) favorites.push(id);
+            else favorites.splice(idx,1);
+            saveFavorites(favorites);
+        }
+        function getCategoryByExhibitId(id) {
+            for (const cat of DATA.categories) if (cat.exhibits.includes(id)) return cat;
+            return null;
+        }
+        function updateFavStar(btn, id) {
+            // Меняем класс
+            if (isFav(id)) {
+                btn.addClass('selected');
+                btn.find('svg').attr('fill', '#f6c44b').attr('stroke', '#f6c44b');
+                btn.attr('title', 'Убрать из избранного');
+            } else {
+                btn.removeClass('selected');
+                btn.find('svg').attr('fill', 'none').attr('stroke', '#bdbec5');
+                btn.attr('title', 'В избранное');
+            }
+        }
+
+        function updateFavBlock() {
+            // Если есть блок избранного, перерисовать только его
+            var $favBlock = $('[data-cat="fav"]');
+            if ($favBlock.length) {
+                var html = `
+                <div class="category-title">Избранное</div>
+                <div id="exhibit-list-fav">
+                ${
+                    favorites.map(fid=>{
+                        let e=DATA.exhibits.find(ex=>ex.id==fid);
+                        if(!e) return "";
+                        let cat = getCategoryByExhibitId(e.id);
+                        let disabled = cat && !cat.available;
+                        return `
+                        <a href="#" data-id="${e.id}" class="exhibit-list-link${disabled?' disabled':''}">
+                            <img src="${e.image}" class="exhibit-img-list" alt="">
+                            <span><b>${e.id}.</b> ${e.title}</span>
+                            <button class="fav-btn${isFav(e.id)?' selected':''}" data-fav="${e.id}" title="Убрать из избранного">
+                                <svg width="22" height="22" fill="${isFav(e.id)?'#f6c44b':'none'}" stroke="${isFav(e.id)?'#f6c44b':'#bdbec5'}" stroke-width="2" viewBox="0 0 22 22">
+                                <polygon points="11,2 14,8.5 21,9.2 16,14 17.5,21 11,17.5 4.5,21 6,14 1,9.2 8,8.5"/>
+                                </svg>
+                            </button>
+                        </a>
+                        `;
+                    }).join('')
+                }
+                </div>
+            `;
+                $favBlock.html(html);
+
+                // Повесить обработчики заново для новых кнопок
+                $favBlock.find('.fav-btn').off().on('click', function(e){
+                    e.stopPropagation(); e.preventDefault();
+                    let id = Number($(this).attr("data-fav"));
+                    toggleFav(id);
+                    updateFavBlock();
+                    updateFavStar($(this), id);
+                });
+
+                // Клик по экспонату
+                $favBlock.find('.exhibit-list-link:not(.disabled)').off('click').on('click', function(e){
+                    if($(e.target).is('.fav-btn, .fav-btn *')) return;
+                    e.preventDefault();
+                    showExhibit($(this).data('id'));
+                });
+                $favBlock.find('.exhibit-list-link.disabled').off('click').on('click', function(e){
+                    let modal = new bootstrap.Modal(document.getElementById('lockedModal'));
+                    modal.show();
+                });
+            }
+        }
+
+        function renderAuth() {
+            // Скрываем футер и хедер, делаем фон синим
+            $("#footer").hide();
+            $("#header").hide();
+            $("body").addClass("login-bg");
+
+            let codeFromUrl = (new URLSearchParams(window.location.search)).get('code') || '';
+            let html = `
+    <div class="login-auth-wrap">
+      <div class="login-logo-block">
+        <img src="https://zvenmuseum.ru/wp-content/uploads/2023/09/logo-without-text.svg" alt="logo">
+        <div class="museum-title">
+          ЗВЕНИГОРОДСКИЙ <br>
+          ГОСУДАРСТВЕННЫЙ <br>
+          МУЗЕЙ-ЗАПОВЕДНИК
+        </div>
+      </div>
+      <div class="login-block">
+        <div class="mb-3 text-start">
+             <center><label for="code-input" class="form-label mb-2" style="color:white;font-weight:600;">Вход в аудиогид</label></center>
+            <input type="text" id="code-input" class="form-control exhibit-input" autocomplete="off" placeholder="Код с билета" value="${codeFromUrl}" style="background: #f8f1e1;">
+        </div>
+        <button id="auth-btn" class="btn btn-login w-100 mb-2">Войти</button>
+        <button id="how-login-btn" class="btn btn-how w-100">Как зайти</button>
+      </div>
+    </div>
+    `;
+
+            $("#main-content").html(html);
+
+            // "Как зайти" — модалка
+            $("#how-login-btn").off().on("click", function(){
+                if ($("#howLoginModal").length) {
+                    let modal = new bootstrap.Modal(document.getElementById('howLoginModal'));
+                    modal.show();
+                    return;
+                }
+                $("body").append(`
+      <div class="modal fade" id="howLoginModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content" style="border-radius:14px; background-color: #f8f1e1;">
+            <div class="modal-body text-center" style="font-size:1.12rem; color:#253658; padding:2rem 1.5rem 1.5rem 1.5rem;">
+              <b>Как получить доступ</b><br>
+              <div style="font-size:1.07rem; color:#4b5572; margin: 12px 0 6px 0;">
+                1. Нужно купить доступ на кассах музея или онлайн.<br>
+                2. Для доступа нужно ввести <br /><b>код с билета</b>.
+              </div>
+              <a href="tel:+74962253876" style="display:inline-block;color:#4666a7;font-size:1.09rem;font-weight:600;margin:10px 0 2px 0;text-decoration:underline;">+7 (496) 225-38-76</a>
+              <div class="d-grid gap-2 mt-4">
+                <button type="button" class="btn btn-primary" style="background:#4666a7;border:none;font-weight:600; background: #E07A5F;" data-bs-dismiss="modal">Понятно</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      `);
+                let modal = new bootstrap.Modal(document.getElementById('howLoginModal'));
+                modal.show();
+            });
+
+            $("#code-input").focus();
+            $('#auth-btn').click(authHandler);
+            $('#code-input').on('keypress', function(e){
+                if(e.which === 13) $('#auth-btn').click();
+            });
+            if(codeFromUrl) $('#auth-btn').click();
+        }
+
+
+        function authHandler() {
+            let code = $("#code-input").val().trim();
+            if (!DATA.validCodes.includes(code)) {
+                $("#code-input").addClass("is-invalid");
+                return;
+            }
+            authCode = code;
+            $("body").removeClass("login-bg");
+            $("#footer").show();
+            $("#header").show();
+            startSession();
+            renderMenu();
+            setTimeout(() => {
+                let modal = new bootstrap.Modal(document.getElementById('instructionModal'));
+                modal.show();
+            }, 100);
+        }
+        function startSession() {
+            let now = Date.now();
+            sessionEnd = now + DATA.sessionSeconds*1000;
+            $("#timer-badge").show();
+            if(sessionTimer) clearInterval(sessionTimer);
+            sessionTimer = setInterval(updateTimer, 700);
+            updateTimer();
+        }
+        function updateTimer() {
+            let secLeft = Math.max(0, Math.round((sessionEnd - Date.now())/1000));
+            let min = Math.floor(secLeft/60), sec = secLeft%60;
+            $("#timer-badge").text(`⏳ ${min}:${sec<10?'0':''}${sec}`);
+            if(secLeft <= 0) {
+                clearInterval(sessionTimer);
+                $("#timer-badge").text("Сеанс завершён");
+                setTimeout(()=>location.reload(), 2000);
+            }
+        }
+
+        function renderMenu() {
+            let searchBlock = `
+        <div class="search-block mb-3 w-100">
+            <input type="number" min="1" class="form-control exhibit-input" id="goto-exhibit-input" placeholder="№ экспоната">
+            <button class="btn btn-outline-secondary" style="border-radius:9px;color:#4666a7;font-weight:600;font-family:Montserrat;border:1.2px solid #d3d9e8;" id="goto-exhibit-btn" title="Поиск">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 20 20"><circle cx="9" cy="9" r="7" stroke="#4666a7" stroke-width="2"/><path stroke="#4666a7" stroke-width="2" stroke-linecap="round" d="M15.5 15.5 13 13"/></svg>
+            </button>
+        </div>
+        `;
+
+            let html = searchBlock;
+
+
+            // Категории обычные
+            for(let cat of DATA.categories) {
+                // не дублируем "Избранное" из DATA.categories
+                if(cat.key === 'fav') continue;
+                let exhibits = DATA.exhibits.filter(e => cat.exhibits.includes(e.id));
+                let blockClass = 'category-block' + (cat.available ? '' : ' disabled');
+                html += `
+            <div class="${blockClass}" data-cat="${cat.key}" ${cat.available ? "" : 'tabindex="0"'}>
+              <div class="category-title">${cat.name}</div>
+              ${!cat.available ? `<div class="category-locked-msg">Входит в пакет "полный"</div>` : ""}
+              <div id="exhibit-list-${cat.key}">
+              ${exhibits.map(e=>{
+                    return `
+                  <a href="#" data-id="${e.id}" class="exhibit-list-link">
+                      <img src="${e.image}" class="exhibit-img-list" alt="">
+                      <span><b>${e.id}.</b> ${e.title}</span>
+                      <button class="fav-btn${isFav(e.id)?' selected':''}" data-fav="${e.id}" title="${isFav(e.id)?'Убрать из избранного':'В избранное'}">
+                        <svg width="22" height="22" fill="${isFav(e.id)?'#f6c44b':'none'}" stroke="${isFav(e.id)?'#f6c44b':'#bdbec5'}" stroke-width="2" viewBox="0 0 22 22">
+                          <polygon points="11,2 14,8.5 21,9.2 16,14 17.5,21 11,17.5 4.5,21 6,14 1,9.2 8,8.5"/>
+                        </svg>
+                      </button>
+                  </a>
+                `;
+                }).join('')}
+              </div>
+            </div>
+            `;
+            }
+
+            // Блок "Избранное" — всегда первый если есть избранные
+            if (favorites.length > 0) {
+                html += `
+          <div class="category-block" data-cat="fav">
+            <div class="category-title">Избранное</div>
+            <div id="exhibit-list-fav">
+            ${favorites.map(fid=>{
+                    let e=DATA.exhibits.find(ex=>ex.id==fid);
+                    if(!e) return "";
+                    let cat = getCategoryByExhibitId(e.id);
+                    let disabled = cat && !cat.available;
+                    return `
+                  <a href="#" data-id="${e.id}" class="exhibit-list-link${disabled?' disabled':''}">
+                      <img src="${e.image}" class="exhibit-img-list" alt="">
+                      <span><b>${e.id}.</b> ${e.title}</span>
+                      <button class="fav-btn${isFav(e.id)?' selected':''}" data-fav="${e.id}" title="Убрать из избранного">
+                        <svg width="22" height="22" fill="${isFav(e.id)?'#f6c44b':'none'}" stroke="${isFav(e.id)?'#f6c44b':'#bdbec5'}" stroke-width="2" viewBox="0 0 22 22">
+                          <polygon points="11,2 14,8.5 21,9.2 16,14 17.5,21 11,17.5 4.5,21 6,14 1,9.2 8,8.5"/>
+                        </svg>
+                      </button>
+                  </a>
+                `;
+                }).join('')}
+            </div>
+          </div>
+          `;
+            }
+
+            $("#main-content").html(html);
+
+            // Поиск по номеру экспоната
+            $("#goto-exhibit-btn").click(function(){
+                let n = Number($("#goto-exhibit-input").val());
+                if(!n) return $("#goto-exhibit-input").focus();
+                let ex = DATA.exhibits.find(e=>e.id==n);
+                if(!ex) { alert("Экспонат не найден"); return;}
+                let cat = getCategoryByExhibitId(n);
+                if(!cat || !cat.available) {
+                    let modal = new bootstrap.Modal(document.getElementById('lockedModal'));
+                    modal.show();
+                    return;
+                }
+                showExhibit(n);
+            });
+            $("#goto-exhibit-input").on('keypress', function(e){
+                if(e.which === 13) $("#goto-exhibit-btn").click();
+            });
+
+            // избранное добавление/удаление
+            $(".fav-btn").off().on('click', function(e){
+                e.stopPropagation(); e.preventDefault();
+                let btn = $(this);
+                let id = Number(btn.attr("data-fav"));
+                toggleFav(id);
+                updateFavStar(btn, id);     // только свою звездочку
+                updateFavBlock();           // и блок избранного если он есть
+            });
+
+            // обработчик экспонатов в открытых категориях
+            $(".category-block:not(.disabled) .exhibit-list-link").click(function(e){
+                if($(e.target).is(".fav-btn, .fav-btn *")) return;
+                e.preventDefault();
+                showExhibit($(this).data('id'));
+            });
+
+            // обработка клика по заблокированным категориям и экспонатам
+            $(".category-block.disabled").click(function(e){
+                let modal = new bootstrap.Modal(document.getElementById('lockedModal'));
+                modal.show();
+            });
+            $(".category-block.disabled .exhibit-list-link").click(function(e){
+                let modal = new bootstrap.Modal(document.getElementById('lockedModal'));
+                modal.show();
+            });
+        }
+
+        function showExhibit(id) {
+            let ex = DATA.exhibits.find(e=>e.id==id);
+            let cat = getCategoryByExhibitId(id);
+            if(!ex || !cat || !cat.available) {
+                let modal = new bootstrap.Modal(document.getElementById('lockedModal'));
+                modal.show();
+                return;
+            }
+            let html = `
+        <div class="search-block-exhibit mb-3 w-100">
+            <button class="back-btn" id="back-btn">
+              <svg fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 20 20"><polyline points="12.5 4.5 7.5 10 12.5 15.5"/></svg>
+              Назад
+            </button>
+            <input type="number" min="1" class="form-control exhibit-input" id="goto-exhibit-input2" placeholder="№ экспоната">
+            <button class="btn btn-outline-secondary" style="border-radius:9px;color:#4666a7;font-weight:600;font-family:Montserrat;border:1.2px solid #d3d9e8;" id="goto-exhibit-btn2" title="Поиск">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 20 20"><circle cx="9" cy="9" r="7" stroke="#4666a7" stroke-width="2"/><path stroke="#4666a7" stroke-width="2" stroke-linecap="round" d="M15.5 15.5 13 13"/></svg>
+            </button>
+        </div>
+        <div class="main-block">
+          <div class="exhibit-title d-flex align-items-center justify-content-center" style="position:relative;">
+            <span class="mx-auto text-center" style="flex:1 1 auto;">
+                ${ex.id}. ${ex.title}
+            </span>
+            <button class="fav-btn${isFav(ex.id)?' selected':''}" 
+                    data-fav="${ex.id}" 
+                    title="${isFav(ex.id)?'Убрать из избранного':'В избранное'}"
+                    style="margin-left:auto;">
+                <svg width="22" height="22" fill="${isFav(ex.id)?'#f6c44b':'none'}" stroke="${isFav(ex.id)?'#f6c44b':'#bdbec5'}" stroke-width="2" viewBox="0 0 22 22">
+                <polygon points="11,2 14,8.5 21,9.2 16,14 17.5,21 11,17.5 4.5,21 6,14 1,9.2 8,8.5"/>
+                </svg>
+            </button>
+        </div>
+
+          <center><img src="${ex.image}" class="audio-cover shadow" alt="Фото экспоната"></center>
+          <audio controls style="width:100%;max-width:400px;display:block;margin:0 auto 1.1rem auto;">
+              <source src="${ex.audio}" type="audio/mpeg">
+              Ваш браузер не поддерживает аудио.
+          </audio>
+          <div class="exhibit-desc">${ex.text}</div>
+        </div>
+        `;
+            $("#main-content").html(html);
+            $("#back-btn").click(renderMenu);
+            // избранное на странице экспоната
+            $(".fav-btn").off().on('click', function(e){
+                e.stopPropagation(); e.preventDefault();
+                let btn = $(this);
+                let id = Number(btn.attr("data-fav"));
+                toggleFav(id);
+                updateFavStar(btn, id);     // только свою звездочку
+                updateFavBlock();           // и блок избранного если он есть
+            });
+            $("#goto-exhibit-btn2").click(function(){
+                let n = Number($("#goto-exhibit-input2").val());
+                if(!n) return $("#goto-exhibit-input2").focus();
+                let ex2 = DATA.exhibits.find(e=>e.id==n);
+                let cat2 = getCategoryByExhibitId(n);
+                if(!ex2 || !cat2 || !cat2.available) {
+                    let modal = new bootstrap.Modal(document.getElementById('lockedModal'));
+                    modal.show();
+                    return;
+                }
+                showExhibit(n);
+            });
+            $("#goto-exhibit-input2").on('keypress', function(e){
+                if(e.which === 13) $("#goto-exhibit-btn2").click();
+            });
+        }
+
+        $(function(){
+            renderAuth();
+            // Кнопка "Как пользоваться" в футере
+            $("#show-how-btn").click(function(){
+                let modal = new bootstrap.Modal(document.getElementById('instructionModal'));
+                modal.show();
+            });
+        });
+    })();
+</script>
+</body>
+</html>
