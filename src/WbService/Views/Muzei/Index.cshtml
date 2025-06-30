@@ -414,7 +414,6 @@ window.MUSEUM_DATA = {
       return null;
     }
     function updateFavStar(btn, id) {
-    // Меняем класс
     if (isFav(id)) {
         btn.addClass('selected');
         btn.find('svg').attr('fill', '#f6c44b').attr('stroke', '#f6c44b');
@@ -427,7 +426,6 @@ window.MUSEUM_DATA = {
     }
 
     function updateFavBlock() {
-        // Если есть блок избранного, перерисовать только его
         var $favBlock = $('[data-cat="fav"]');
         if ($favBlock.length) {
             var html = `
@@ -465,7 +463,6 @@ window.MUSEUM_DATA = {
                 updateFavStar($(this), id);
             });
 
-            // Клик по экспонату
             $favBlock.find('.exhibit-list-link:not(.disabled)').off('click').on('click', function(e){
                 if($(e.target).is('.fav-btn, .fav-btn *')) return;
                 e.preventDefault();
@@ -479,7 +476,6 @@ window.MUSEUM_DATA = {
     }
 
     function renderAuth() {
-    // Скрываем футер и хедер, делаем фон синим
     $("#footer").hide();
     $("#header").hide();
     $("body").addClass("login-bg");
@@ -508,7 +504,6 @@ window.MUSEUM_DATA = {
 
     $("#main-content").html(html);
 
-    // "Как зайти" — модалка
     $("#how-login-btn").off().on("click", function(){
       if ($("#howLoginModal").length) {
         let modal = new bootstrap.Modal(document.getElementById('howLoginModal'));
@@ -608,7 +603,6 @@ $("#header").show();
         let html = searchBlock;
 
 
-        // Категории обычные
         for(let cat of DATA.categories) {
             // не дублируем "Избранное" из DATA.categories
             if(cat.key === 'fav') continue;
