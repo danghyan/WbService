@@ -577,6 +577,45 @@
         .login-block .btn-how {
             color: #E07A5F;
         }
+
+        /* Auth top */
+        .top-toast {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            min-width: 280px;
+            max-width: 90vw;
+            background: #f8d7da; /* danger */
+            color: #842029;
+            border: 1px solid #f5c2c7;
+            border-radius: 10px;
+            padding: 10px 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.12);
+            z-index: 20000;
+            opacity: 0;
+            transition: transform .25s ease, opacity .25s ease;
+            font-weight: 600;
+            text-align: center;
+        }
+
+            .top-toast.show {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+
+            .top-toast.success {
+                background: #d1e7dd;
+                color: #0f5132;
+                border-color: #badbcc;
+            }
+
+            .top-toast.info {
+                background: #cff4fc;
+                color: #055160;
+                border-color: #b6effb;
+            }
+
     </style>
 </head>
 <body>
@@ -612,7 +651,7 @@
             <span class="timer-badge" id="timer-badge" style="display:none; margin-top:0;"></span>
             <span class="package-badge">Пакет 1</span>
         </div>
-    </div>
+    </div>    <div id="top-toast" class="top-toast" role="status" aria-live="polite" aria-atomic="true" style="display:none;"></div>
 
     <div class="container pb-2"><div id="main-content"></div></div>
 
@@ -778,6 +817,7 @@
                 <div class="mb-3 text-start">
                   <center><label for="code-input" class="form-label mb-2" style="color:white;font-weight:600;">Вход в аудиогид</label></center>
                   <input type="text" id="code-input" class="form-control exhibit-input" autocomplete="off" placeholder="Код с билета" value="${codeFromUrl}" style="background:#f8f1e1;">
+                    
                 </div>
                 <button id="auth-btn" class="btn btn-login w-100 mb-2">Войти</button>
                 <button id="how-login-btn" class="btn btn-how w-100">Как зайти</button>
@@ -814,33 +854,37 @@
           }
 
           /* ===================  AUTH HANDLER (API)  =================== */
-          async function authHandler(){
-            window.scrollTo({top:0, left:0, behavior:'smooth'});
-            const code = $("#code-input").val().trim(); // это ordernumber
+            async function authHandler(){
+              window.scrollTo({top:0, left:0, behavior:'smooth'});
+              const code = $("#code-input").val().trim();
 
-            $("#code-input").removeClass("is-invalid");
-            $("#auth-btn").prop("disabled", true).text("Проверяем...");
+              $("#code-input").removeClass("is-invalid");
+              $("#auth-btn").prop("disabled", true).text("Проверяем...");
 
-            try{
-              const res = await fetchTokenByOrder(code);
-              if (res && typeof res.token === "string" && res.token.trim() !== "" && Number(res.validduration) > 0){
-                const saved = saveAuth(res.token.trim(), Number(res.validduration), String(res.ordernumber || code));
+              try{
+                const res = await fetchTokenByOrder(code);
+                const ok = res && typeof res.token === "string" && res.token.trim() !== "" && Number(res.validduration) > 0;
 
-                authCode = code;
-                $("body").removeClass("login-bg"); $("#footer").show(); $("#header").show();
-                startSession(saved.expiresAt);
-                renderMenu();
-                setTimeout(()=> new bootstrap.Modal(document.getElementById('instructionModal')).show(), 100);
-              } else {
-                $("#code-input").addClass("is-invalid"); // не найден/аннулирован
+                if (ok){
+                  const saved = saveAuth(res.token.trim(), Number(res.validduration), String(res.ordernumber || code));
+                  authCode = code;
+                  $("body").removeClass("login-bg"); $("#footer").show(); $("#header").show();
+                  startSession(saved.expiresAt);
+                  renderMenu();
+                  setTimeout(()=> new bootstrap.Modal(document.getElementById('instructionModal')).show(), 100);
+                } else {
+                  $("#code-input").addClass("is-invalid"); // опционально
+                  showTopToast("Код недействителен. Подойдите в кассу музея для получения действительного кода.", "danger", 3600);
+                }
+              } catch(err){
+                console.error(err);
+                $("#code-input").addClass("is-invalid"); // опционально
+                showTopToast("Ошибка проверки. Попробуйте ещё раз или обратитесь в кассу.", "danger", 3600);
+              } finally{
+                $("#auth-btn").prop("disabled", false).text("Войти");
               }
-            } catch(err){
-              console.error(err);
-              alert("Не удалось проверить код. Повторите попытку позже.");
-            } finally{
-              $("#auth-btn").prop("disabled", false).text("Войти");
             }
-          }
+
 
           /* ===================  SESSION TIMER =================== */
           function startSession(expiresAtMs){
@@ -1006,6 +1050,25 @@
             $("#show-how-btn").click(function(){ new bootstrap.Modal(document.getElementById('instructionModal')).show(); });
           });
         })();
+        function showTopToast(message, variant = "danger", timeout = 3200) {
+          const el = document.getElementById("top-toast");
+          if (!el) return;
+          el.className = "top-toast"; // reset
+          if (variant) el.classList.add(variant);
+          el.textContent = message;
+
+          el.style.display = "block";
+          // небольшая задержка, чтобы анимация сработала
+          requestAnimationFrame(() => el.classList.add("show"));
+
+          clearTimeout(showTopToast._t1);
+          showTopToast._t1 = setTimeout(() => {
+            el.classList.remove("show");
+            clearTimeout(showTopToast._t2);
+            showTopToast._t2 = setTimeout(() => { el.style.display = "none"; }, 250);
+          }, timeout);
+        }
+
     </script>
 </body>
 </html>
