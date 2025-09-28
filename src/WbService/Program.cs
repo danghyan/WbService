@@ -18,6 +18,16 @@ builder.Services.AddAuthentication("MyCookieAuth")
         options.LoginPath = "/Account/Login"; // страница входа
     });
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Open", p =>
+        p
+            .AllowAnyOrigin()   // нет credentials!
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .WithExposedHeaders("Content-Type")); // если нужно
+});
+
 builder.Services.AddAuthorization();
 
 // Add services to the container.
@@ -45,14 +55,6 @@ builder.Services.AddScoped<WbImporter>();
 builder.Services.AddSingleton<IWbApiClient>(_ =>
     new WbApiClient(builder.Configuration["WbToken"]));
 
-builder.Services.AddCors(options =>
-  options.AddPolicy("AllowMySite", p =>
-    p.WithOrigins("https://your-site.example")
-     .AllowCredentials()
-     .AllowAnyHeader()
-     .AllowAnyMethod()
-  )
-);
 
 //Hosted
 builder.Services.AddHostedService<WbSyncWorker>();
@@ -65,6 +67,8 @@ builder.WebHost.ConfigureKestrel(options =>
     options.ListenAnyIP(int.Parse(port));
 });
 var app = builder.Build();
+
+app.UseCors("Open");
 
 // Включаем аутентификацию и авторизацию
 app.UseAuthentication();
@@ -86,7 +90,6 @@ app.UseAuthorization();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-app.UseCors("AllowMySite");
 
 // Endpoints
 app.MapControllerRoute(
