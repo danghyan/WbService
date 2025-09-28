@@ -45,6 +45,15 @@ builder.Services.AddScoped<WbImporter>();
 builder.Services.AddSingleton<IWbApiClient>(_ =>
     new WbApiClient(builder.Configuration["WbToken"]));
 
+builder.Services.AddCors(options =>
+  options.AddPolicy("AllowMySite", p =>
+    p.WithOrigins("https://your-site.example")
+     .AllowCredentials()
+     .AllowAnyHeader()
+     .AllowAnyMethod()
+  )
+);
+
 //Hosted
 builder.Services.AddHostedService<WbSyncWorker>();
 builder.Services.AddHostedService<TgWorker>();
@@ -76,6 +85,8 @@ app.UseAuthorization();
 // Swagger
 app.UseSwagger();
 app.UseSwaggerUI();
+
+app.UseCors("AllowMySite");
 
 // Endpoints
 app.MapControllerRoute(
