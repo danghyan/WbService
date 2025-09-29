@@ -19,6 +19,16 @@ builder.Services.AddAuthentication("MyCookieAuth")
         options.LoginPath = "/Account/Login"; // страница входа
     });
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Open", p =>
+        p
+            .AllowAnyOrigin()   // нет credentials!
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .WithExposedHeaders("Content-Type")); // если нужно
+});
+
 builder.Services.AddAuthorization();
 
 // Add services to the container.
@@ -51,6 +61,7 @@ builder.Services.AddScoped<WbService.Notification.Interfaces.ITelegramService, W
 builder.Services.AddScoped<WbService.Notification.Interfaces.IEmailService, EmailService>();
 builder.Services.AddScoped<WbService.Notification.Interfaces.IDbService, DbService>();
 
+
 //Hosted
 builder.Services.AddHostedService<WbSyncWorker>();
 builder.Services.AddHostedService<TgWorker>();
@@ -62,6 +73,8 @@ builder.WebHost.ConfigureKestrel(options =>
     options.ListenAnyIP(int.Parse(port));
 });
 var app = builder.Build();
+
+app.UseCors("Open");
 
 // Включаем аутентификацию и авторизацию
 app.UseAuthentication();
@@ -82,6 +95,7 @@ app.UseAuthorization();
 // Swagger
 app.UseSwagger();
 app.UseSwaggerUI();
+
 
 // Endpoints
 app.MapControllerRoute(
