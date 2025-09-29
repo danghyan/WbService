@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net9.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
@@ -39,6 +39,7 @@
       <ProjectReference Include="..\Marking\Marking.csproj" />
       <ProjectReference Include="..\WbService.Application\WbService.Application.csproj" />
       <ProjectReference Include="..\WbService.Core\WbService.Core.csproj" />
+      <ProjectReference Include="..\WbService.Notification\WbService.Notification.csproj" />
       <ProjectReference Include="..\WbService.Workers\WbService.Workers.csproj" />
     </ItemGroup>
 

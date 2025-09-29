@@ -7,6 +7,7 @@ using WbService.Application.Interfaces;
 using WbService.Application.Services;
 using WbService.Infrastructure.Data;
 using WbService.Infrastructure.Services;
+using WbService.Notification;
 using WbService.Workers;
 using WbService.Workers.Services;
 
@@ -44,6 +45,11 @@ builder.Services.AddScoped<PriceAlertService>();
 builder.Services.AddScoped<WbImporter>();
 builder.Services.AddSingleton<IWbApiClient>(_ =>
     new WbApiClient(builder.Configuration["WbToken"]));
+
+//Notifications
+builder.Services.AddScoped<WbService.Notification.Interfaces.ITelegramService, WbService.Notification.TelegramService>();
+builder.Services.AddScoped<WbService.Notification.Interfaces.IEmailService, EmailService>();
+builder.Services.AddScoped<WbService.Notification.Interfaces.IDbService, DbService>();
 
 //Hosted
 builder.Services.AddHostedService<WbSyncWorker>();

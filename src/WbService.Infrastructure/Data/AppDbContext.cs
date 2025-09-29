@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace WbService.Infrastructure.Data;
 
 public class AppDbContext : DbContext
+public class AppDbContext : Microsoft.EntityFrameworkCore.DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -19,9 +20,17 @@ public class AppDbContext : DbContext
     public DbSet<Dm> Dms { get; set; }
     public DbSet<Subscriber> Subscribers { get; set; }
     public DbSet<Setting> Settings { get; set; }
+    public DbSet<NotificationLog> NotificationLogs { get; set; } = default!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<NotificationLog>().ToTable("NotificationLog");
+
+        modelBuilder.Entity<NotificationLog>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+        });
+
         modelBuilder.Entity<Subscriber>().ToTable("TgSubscriber");
         modelBuilder.Entity<Setting>().ToTable("Settings");
 

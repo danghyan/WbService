@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WbService.Application", "sr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WbProcessing", "src\Processing\WbProcessing.csproj", "{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WbService.Notification", "src\WbService.Notification\WbService.Notification.csproj", "{C8202280-0B44-4D68-AD0C-05E78512D8F7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,10 @@ Global
 		{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3698AE0C-7C1F-A77D-59ED-39CD1EEDE683}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C8202280-0B44-4D68-AD0C-05E78512D8F7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C8202280-0B44-4D68-AD0C-05E78512D8F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C8202280-0B44-4D68-AD0C-05E78512D8F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C8202280-0B44-4D68-AD0C-05E78512D8F7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
