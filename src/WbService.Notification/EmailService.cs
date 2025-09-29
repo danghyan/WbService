@@ -19,13 +19,13 @@ namespace WbService.Notification
         {
             _db = db;
 
-            var host = config["Smtp:Host"] ?? throw new InvalidOperationException("Smtp:Host is missing");
+            var host = config["Smtp:Host"];
             var port = int.TryParse(config["Smtp:Port"], out var p) ? p : 587;
             var user = config["Smtp:Username"];
             var pass = config["Smtp:Password"];
             var enableSsl = bool.TryParse(config["Smtp:Ssl"], out var ssl) ? ssl : true;
 
-            _fromAddress = config["Smtp:From"] ?? throw new InvalidOperationException("Smtp:From is missing");
+            _fromAddress = config["Smtp:From"];
             _fromName = config["Smtp:FromName"];
 
             _smtp = new SmtpClient(host, port)
