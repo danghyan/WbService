@@ -47,7 +47,7 @@ public class WbSyncWorker : BackgroundService
                     _logger.LogInformation("Синк продаж");
                     await importer.ImportSalesAsync(); // продажи
 
-                    nextSalesSync = now.AddMinutes(10);
+                    nextSalesSync = now.AddMinutes(20);
                 }
             }
             catch (Exception ex)
@@ -56,7 +56,7 @@ public class WbSyncWorker : BackgroundService
             }
 
             // Проверяем раз в 5 минут, можно и чаще
-            await Task.Delay(TimeSpan.FromMinutes(5), stoppingToken);
+            await Task.Delay(TimeSpan.FromMinutes(10), stoppingToken);
         }
     }
 
