@@ -9,7 +9,8 @@ namespace WbService.Application.Models
 {
     public class SalesOrdersViewModel
     {
-        public List<Sale> Sales { get; set; }
-        public List<Order> Orders { get; set; }
+        public List<Sale> Sales { get; set; } = new();
+        public List<Order> Orders { get; set; } = new();
+        public List<Product> Products { get; set; } = new();
     }
 }

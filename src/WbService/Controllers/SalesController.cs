@@ -19,24 +19,30 @@ public class SalesController : Controller
 
     public async Task<IActionResult> Index()
     {
-        var twoDaysAgo = DateTime.UtcNow.Date.AddDays(-2);
+        var weekAgo = DateTime.UtcNow.Date.AddDays(-6);
 
         var sales = await _db.Sales
             .Include(s => s.ProductSize)
             .ThenInclude(ps => ps.Product)
-            .Where(s => s.Date >= twoDaysAgo)
+            .Where(s => s.Date >= weekAgo)
             .ToListAsync();
 
         var orders = await _db.Orders
             .Include(o => o.ProductSize)
             .ThenInclude(ps => ps.Product)
-            .Where(o => o.Date >= twoDaysAgo)
+            .Where(o => o.Date >= weekAgo)
+            .ToListAsync();
+
+        var products = await _db.Products
+            .OrderBy(p => p.Quantity)
+            .Take(20)
             .ToListAsync();
 
         return View(new SalesOrdersViewModel
         {
             Sales = sales,
-            Orders = orders
+            Orders = orders,
+            Products = products
         });
     }
 }
