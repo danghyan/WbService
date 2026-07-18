@@ -19,18 +19,18 @@ public class SalesController : Controller
 
     public async Task<IActionResult> Index()
     {
-        var weekAgo = DateTime.UtcNow.Date.AddDays(-6);
+        var historyStart = DateTime.UtcNow.Date.AddDays(-30);
 
         var sales = await _db.Sales
             .Include(s => s.ProductSize)
             .ThenInclude(ps => ps.Product)
-            .Where(s => s.Date >= weekAgo)
+            .Where(s => s.Date >= historyStart)
             .ToListAsync();
 
         var orders = await _db.Orders
             .Include(o => o.ProductSize)
             .ThenInclude(ps => ps.Product)
-            .Where(o => o.Date >= weekAgo)
+            .Where(o => o.Date >= historyStart)
             .ToListAsync();
 
         var products = await _db.Products
