@@ -73,18 +73,7 @@ public class PriceAlertService
 
         foreach (var sale in sales)
         {
-            var message = BuildPriceAlertMessage(
-                "\u041F\u0440\u043E\u0434\u0430\u0436\u0430",
-                sale.SupplierArticle,
-                sale.TechSize,
-                sale.NmId,
-                sale.FinishedPrice,
-                sale.ForPay,
-                minPrice,
-                sale.Date);
-
-            await _telegram.BroadcastAsync(message);
-            sale.IsNotified = true;
+            sale.IsNotified = true; // Продажи не отправляем в Telegram, только гасим старые алерты.
         }
 
         var orders = await _db.Orders
