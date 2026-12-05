@@ -1,14 +1,17 @@
 @using System.Globalization
 @using WbService.Application.Models
+@using WbService.Application.Services
 @model SalesOrdersViewModel
 @{
     ViewData["Title"] = "Продажи";
 
     var culture = new CultureInfo("ru-RU");
-    var today = DateTime.UtcNow.Date;
+    // The importer stores WB's Moscow wall-clock dates with a UTC kind.
+    var today = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(3)).Date;
     var weekDays = Enumerable.Range(0, 7).Select(i => today.AddDays(i - 6)).ToList();
 
     string Money(decimal value) => value.ToString("N0", culture) + " ₽";
+    string ExactMoney(decimal value) => value.ToString("N2", culture) + " ₽";
     string Percent(decimal value) => value.ToString("0.#", culture) + "%";
     string BarWidth(decimal value, decimal max)
     {
@@ -22,8 +25,8 @@
 
     var todaySales = sales.Where(s => s.Date.Date == today).ToList();
     var todayOrders = orders.Where(o => o.Date.Date == today).ToList();
-    var weekSales = sales.Where(s => s.Date.Date >= today.AddDays(-6)).ToList();
-    var weekOrders = orders.Where(o => o.Date.Date >= today.AddDays(-6)).ToList();
+    var weekSales = sales.Where(s => s.Date.Date >= weekDays[0] && s.Date.Date <= today).ToList();
+    var weekOrders = orders.Where(o => o.Date.Date >= weekDays[0] && o.Date.Date <= today).ToList();
     var salesBySrid = sales
         .Where(s => !string.IsNullOrWhiteSpace(s.Srid))
         .GroupBy(s => s.Srid)
@@ -57,8 +60,8 @@
         return false;
     }
 
-    bool IsReturn(Fwb.Core.Entities.Sale sale) => sale.FinishedPrice < 0 || sale.ForPay < 0;
-    string BuyoutText(int bought, int total) => total == 0 ? "0 РёР· 0 (0%)" : $"{bought} РёР· {total} ({Percent((decimal)bought / total * 100)})";
+    bool IsReturn(Fwb.Core.Entities.Sale sale) => SaleAmounts.IsReturn(sale);
+    string BuyoutText(int bought, int total) => total == 0 ? "0 из 0 (0%)" : $"{bought} из {total} ({Percent((decimal)bought / total * 100)})";
 
     var todayBoughtOrders = todayOrders.Count(o => TryGetOrderSale(o.Srid, out var sale) && !IsReturn(sale));
     var todayReturnedOrders = todayOrders.Count(o => TryGetOrderSale(o.Srid, out var sale) && IsReturn(sale));
@@ -70,7 +73,7 @@
     var todayForPay = todaySales.Sum(s => s.ForPay);
     var weekRevenue = weekSales.Sum(s => s.FinishedPrice);
     var weekForPay = weekSales.Sum(s => s.ForPay);
-    var avgCheck = weekSales.Count == 0 ? 0 : weekRevenue / weekSales.Count;
+    var avgCheck = SaleAmounts.AverageCheck(weekSales);
     var isLowAvgCheck = avgCheck > 0 && avgCheck < 1200;
     var conversion = weekOrders.Count == 0 ? 0 : (decimal)weekSales.Count / weekOrders.Count * 100;
 
@@ -453,6 +456,46 @@
         font-weight: 750;
     }
 
+    .sale-price {
+        background: none;
+        border: 0;
+        color: inherit;
+        font: inherit;
+        padding: 2px 0;
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+        white-space: nowrap;
+    }
+
+    .sale-price-popover {
+        max-width: min(320px, calc(100vw - 24px));
+    }
+
+    .sale-price-breakdown {
+        display: grid;
+        gap: 5px 12px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        margin: 0;
+    }
+
+    .sale-price-breakdown dt {
+        font-weight: 500;
+    }
+
+    .sale-price-breakdown dd {
+        font-variant-numeric: tabular-nums;
+        margin: 0;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .sale-price-breakdown .sale-profit-label {
+        border-top: 1px solid #e6eaf0;
+        font-weight: 700;
+        margin-top: 2px;
+        padding-top: 7px;
+    }
+
     .order-sale-meta {
         align-items: center;
         display: flex;
@@ -525,10 +568,13 @@
 </style>
 
 <div class="dashboard-shell">
+    <div class="d-flex justify-content-end">
+        <a class="btn btn-sm btn-outline-primary" asp-controller="SupplyHistory" asp-action="Index">История поставок WB</a>
+    </div>
     <section class="metric-grid">
         <div class="metric-card">
             <div class="metric-label">Средний чек · 7 дней</div>
-            <div class="metric-value @(isLowAvgCheck ? "low" : "")">@Money(avgCheck)</div>
+            <div class="metric-value @(isLowAvgCheck ? "low" : "")">@(avgCheck is decimal average ? Money(average) : "—")</div>
             <div class="metric-note">Выкуп: @BuyoutText(weekBoughtOrders, weekOrders.Count) · возврат @weekReturnedOrders</div>
         </div>
         <div class="metric-card">
@@ -639,7 +685,38 @@
                                     <div class="muted">заказ @saleOrder.Date.ToString("dd.MM HH:mm", culture)</div>
                                 }
                             </td>
-                            <td class="text-end @(sale.FinishedPrice < 1200 ? "low-price" : "")">@Money(sale.FinishedPrice)</td>
+                            <td class="text-end">
+                                @{
+                                    var isReturn = IsReturn(sale);
+                                    decimal? profit = !isReturn && sale.ForPay != 0 ? sale.ForPay - SaleAmounts.UnitCost : null;
+                                }
+                                <button type="button" class="sale-price @(sale.FinishedPrice < 1200 ? "low-price" : "")"
+                                        aria-label="@(Money(sale.FinishedPrice)), разбор цены"
+                                        data-price-details>@Money(sale.FinishedPrice)</button>
+                                <template>
+                                    <dl class="sale-price-breakdown">
+                                        <dt>Цена покупателя</dt><dd>@ExactMoney(sale.FinishedPrice)</dd>
+                                        @if (sale.TotalPrice != 0)
+                                        {
+                                            <dt>Цена до скидок</dt><dd>@ExactMoney(sale.TotalPrice)</dd>
+                                        }
+                                        @if (sale.PriceWithDisc != 0)
+                                        {
+                                            <dt>Цена со скидкой продавца</dt><dd>@ExactMoney(sale.PriceWithDisc)</dd>
+                                        }
+                                        <dt>@(isReturn ? "Перерасчёт WB" : "К получению от WB")</dt>
+                                        <dd>@(sale.ForPay != 0 ? ExactMoney(sale.ForPay) : "Ожидается")</dd>
+                                        @if (!isReturn)
+                                        {
+                                            <dt>Производство</dt><dd>−@ExactMoney(SaleAmounts.Production)</dd>
+                                            <dt>Материалы</dt><dd>−@ExactMoney(SaleAmounts.Materials)</dd>
+                                            <dt>Доставка</dt><dd>−@ExactMoney(SaleAmounts.Delivery)</dd>
+                                            <dt class="sale-profit-label">Расчётная прибыль</dt>
+                                            <dd class="sale-profit-label @(profit < 0 ? "text-danger" : "")">@(profit is decimal amount ? ExactMoney(amount) : "Ожидается")</dd>
+                                        }
+                                    </dl>
+                                </template>
+                            </td>
                         </tr>
                     }
                     </tbody>
@@ -765,3 +842,7 @@
     </section>
 
 </div>
+
+@section Scripts {
+    <script src="~/js/sale-price.js" asp-append-version="true"></script>
+}

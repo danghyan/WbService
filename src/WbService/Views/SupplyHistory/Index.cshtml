@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "История поставок WB";
+}
+
+<section class="py-2" id="supply-history"
+         data-list-url="@Url.Action("List")" data-goods-url="@Url.Action("Goods")" data-sales-url="@Url.Action("Sales")">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+            <a asp-controller="Sales" asp-action="Index" class="small">Продажи</a>
+            <h1 class="h4 mt-2 mb-0">История поставок WB</h1>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="refresh-supply-history">Обновить</button>
+    </div>
+    <p class="small text-muted mb-2">Поставки на склады WB (FBW). Продажи сверяются с базой по данным статистики WB за последние 90 дней.</p>
+    <p class="small text-muted mb-3">«К получению» — сумма по полю ForPay с учётом возвратов, как на главной.</p>
+    <p id="supply-progress" class="small" role="status"></p>
+    <p id="supply-sales-status" class="small" role="status"></p>
+    <div id="supply-list"></div>
+    <noscript>Для загрузки истории включите JavaScript.</noscript>
+</section>
+
+<style>
+    .supply-record {
+        border-top: 1px solid #dfe5ec;
+    }
+
+    .supply-record summary {
+        cursor: pointer;
+        padding: 12px 4px;
+    }
+
+    .supply-record summary:hover {
+        background: #f5f8fc;
+    }
+
+    .supply-heading {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        max-width: calc(100% - 24px);
+        vertical-align: middle;
+    }
+
+    .supply-totals {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .supply-record th,
+    .supply-record td {
+        white-space: nowrap;
+    }
+</style>
+
+@section Scripts {
+    <script src="~/js/supply-history.js" asp-append-version="true"></script>
+}
