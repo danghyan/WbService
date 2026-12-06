@@ -5,7 +5,7 @@ for (const button of document.querySelectorAll("[data-price-details]")) {
         trigger: "manual",
         animation: false,
         placement: "auto",
-        title: "Разбор цены",
+        title: button.dataset.priceDetails || "Сумма от WB",
         html: true,
         content: () => button.nextElementSibling.content.firstElementChild.cloneNode(true)
     });

@@ -21,16 +21,14 @@
 
     var sales = Model.Sales ?? new();
     var orders = Model.Orders ?? new();
-    var products = Model.Products ?? new();
-
     var todaySales = sales.Where(s => s.Date.Date == today).ToList();
-    var todayOrders = orders.Where(o => o.Date.Date == today).ToList();
     var weekSales = sales.Where(s => s.Date.Date >= weekDays[0] && s.Date.Date <= today).ToList();
     var weekOrders = orders.Where(o => o.Date.Date >= weekDays[0] && o.Date.Date <= today).ToList();
+    var monthSales = sales.Where(s => s.Date.Date >= today.AddDays(-29) && s.Date.Date <= today);
     var salesBySrid = sales
         .Where(s => !string.IsNullOrWhiteSpace(s.Srid))
         .GroupBy(s => s.Srid)
-        .ToDictionary(g => g.Key, g => g.OrderByDescending(s => s.Date).First());
+        .ToDictionary(g => g.Key, g => g.OrderByDescending(s => s.Date).ThenByDescending(SaleAmounts.IsReturn).First());
     var ordersBySrid = orders
         .Where(o => !string.IsNullOrWhiteSpace(o.Srid))
         .GroupBy(o => o.Srid)
@@ -63,31 +61,23 @@
     bool IsReturn(Fwb.Core.Entities.Sale sale) => SaleAmounts.IsReturn(sale);
     string BuyoutText(int bought, int total) => total == 0 ? "0 из 0 (0%)" : $"{bought} из {total} ({Percent((decimal)bought / total * 100)})";
 
-    var todayBoughtOrders = todayOrders.Count(o => TryGetOrderSale(o.Srid, out var sale) && !IsReturn(sale));
-    var todayReturnedOrders = todayOrders.Count(o => TryGetOrderSale(o.Srid, out var sale) && IsReturn(sale));
     var weekBoughtOrders = weekOrders.Count(o => TryGetOrderSale(o.Srid, out var sale) && !IsReturn(sale));
     var weekReturnedOrders = weekOrders.Count(o => TryGetOrderSale(o.Srid, out var sale) && IsReturn(sale));
-    var buyoutRate = weekOrders.Count == 0 ? 0 : (decimal)weekBoughtOrders / weekOrders.Count * 100;
-
-    var todayRevenue = todaySales.Sum(s => s.FinishedPrice);
-    var todayForPay = todaySales.Sum(s => s.ForPay);
-    var weekRevenue = weekSales.Sum(s => s.FinishedPrice);
-    var weekForPay = weekSales.Sum(s => s.ForPay);
-    var avgCheck = SaleAmounts.AverageCheck(weekSales);
-    var isLowAvgCheck = avgCheck > 0 && avgCheck < 1200;
-    var conversion = weekOrders.Count == 0 ? 0 : (decimal)weekSales.Count / weekOrders.Count * 100;
-
+    var todayTotals = SaleAmounts.Summarize(todaySales);
+    var weekTotals = SaleAmounts.Summarize(weekSales);
+    var monthTotals = SaleAmounts.Summarize(monthSales);
+    var monthProfit = monthTotals.Profit - SaleAmounts.MonthlyService;
+    var avgCheck = weekTotals.AverageCheck;
+    var isLowAvgCheck = avgCheck < SaleAmounts.LowAmount;
     var daily = weekDays.Select(day => new
     {
         Day = day,
-        Revenue = weekSales.Where(s => s.Date.Date == day).Sum(s => s.FinishedPrice),
-        ForPay = weekSales.Where(s => s.Date.Date == day).Sum(s => s.ForPay),
-        SalesCount = weekSales.Count(s => s.Date.Date == day),
+        Totals = SaleAmounts.Summarize(weekSales.Where(s => s.Date.Date == day)),
         OrdersCount = weekOrders.Count(o => o.Date.Date == day),
         BoughtCount = weekOrders.Count(o => o.Date.Date == day && TryGetOrderSale(o.Srid, out var sale) && !IsReturn(sale)),
         ReturnCount = weekOrders.Count(o => o.Date.Date == day && TryGetOrderSale(o.Srid, out var sale) && IsReturn(sale))
     }).ToList();
-    var maxDailyRevenue = daily.Max(x => x.Revenue);
+    var maxDailyRevenue = daily.Max(x => Math.Abs(x.Totals.ForPay));
     var maxDailyCount = daily.Max(x => Math.Max(x.BoughtCount, x.OrdersCount));
 
     var topArticles = weekSales
@@ -102,22 +92,21 @@
             g.Key.Article,
             g.Key.Photo,
             g.Key.Brand,
-            Revenue = g.Sum(x => x.FinishedPrice),
-            ForPay = g.Sum(x => x.ForPay),
-            Count = g.Count()
+            Revenue = g.Sum(x => x.ForPay),
+            Count = g.Count(s => !IsReturn(s))
         })
         .OrderByDescending(x => x.Revenue)
         .Take(6)
         .ToList();
-    var maxArticleRevenue = topArticles.Count == 0 ? 0 : topArticles.Max(x => x.Revenue);
+    var maxArticleRevenue = topArticles.Count == 0 ? 0 : topArticles.Max(x => Math.Abs(x.Revenue));
 
     var warehouses = weekSales
         .GroupBy(s => string.IsNullOrWhiteSpace(s.WarehouseName) ? "Не указан" : s.WarehouseName)
-        .Select(g => new { Name = g.Key, Revenue = g.Sum(x => x.FinishedPrice), Count = g.Count() })
+        .Select(g => new { Name = g.Key, Revenue = g.Sum(x => x.ForPay), Count = g.Count(s => !IsReturn(s)) })
         .OrderByDescending(x => x.Revenue)
         .Take(5)
         .ToList();
-    var maxWarehouseRevenue = warehouses.Count == 0 ? 0 : warehouses.Max(x => x.Revenue);
+    var maxWarehouseRevenue = warehouses.Count == 0 ? 0 : warehouses.Max(x => Math.Abs(x.Revenue));
 
     var regions = weekOrders
         .GroupBy(o => string.IsNullOrWhiteSpace(o.RegionName) ? "Не указан" : o.RegionName)
@@ -125,8 +114,7 @@
         {
             Name = g.Key,
             Count = g.Count(),
-            Bought = g.Count(o => TryGetOrderSale(o.Srid, out var sale) && !IsReturn(sale)),
-            Revenue = g.Sum(x => x.FinishedPrice)
+            Bought = g.Count(o => TryGetOrderSale(o.Srid, out var sale) && !IsReturn(sale))
         })
         .OrderByDescending(x => x.Count)
         .Take(5)
@@ -186,6 +174,31 @@
 
     .metric-card {
         padding: 16px;
+        min-width: 0;
+    }
+
+    .metric-trigger {
+        background: none;
+        border: 0;
+        color: inherit;
+        padding: 0;
+        text-align: start;
+        width: 100%;
+    }
+
+    .metric-trigger > span {
+        display: block;
+    }
+
+    .metric-trigger .metric-value {
+        text-decoration: underline dotted;
+        text-underline-offset: 4px;
+    }
+
+    .metric-detail-lines {
+        display: grid;
+        gap: 2px;
+        font-size: .79rem;
     }
 
     .metric-label {
@@ -270,8 +283,11 @@
     .bar-fill {
         background: linear-gradient(180deg, #16a34a 0%, #0f766e 100%);
         border-radius: 8px 8px 0 0;
-        min-height: 6px;
         width: 100%;
+    }
+
+    .bar-fill.negative, .thin-fill.negative {
+        background: #b42318;
     }
 
     .day-label {
@@ -471,6 +487,31 @@
         max-width: min(320px, calc(100vw - 24px));
     }
 
+    .daily-check-table {
+        font-size: .78rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .daily-check-table td,
+    .daily-check-table th {
+        white-space: nowrap;
+    }
+
+    .table-dashboard .size-note {
+        font-size: .73rem;
+        font-weight: 500;
+    }
+
+    .table-dashboard .date-cell,
+    .table-dashboard .profit-cell {
+        white-space: nowrap;
+    }
+
+    .table-dashboard .profit-cell {
+        font-size: .84rem;
+        font-variant-numeric: tabular-nums;
+    }
+
     .sale-price-breakdown {
         display: grid;
         gap: 5px 12px;
@@ -573,24 +614,49 @@
     </div>
     <section class="metric-grid">
         <div class="metric-card">
-            <div class="metric-label">Средний чек · 7 дней</div>
-            <div class="metric-value @(isLowAvgCheck ? "low" : "")">@(avgCheck is decimal average ? Money(average) : "—")</div>
-            <div class="metric-note">Выкуп: @BuyoutText(weekBoughtOrders, weekOrders.Count) · возврат @weekReturnedOrders</div>
+            <button type="button" class="metric-trigger" data-price-details="Средний чек по дням">
+                <span class="metric-label">Средний чек · 7 дней</span>
+                <span class="metric-value @(isLowAvgCheck ? "low" : "")">@(avgCheck is decimal average ? Money(average) : "—")</span>
+                <span class="metric-note">Выкуп: @BuyoutText(weekBoughtOrders, weekOrders.Count) · возврат @weekReturnedOrders</span>
+            </button>
+            <template>
+                <table class="table table-sm mb-0 daily-check-table">
+                    <thead>
+                        <tr><th scope="col">Дата</th><th scope="col" class="text-end">WB, ₽</th><th scope="col" class="text-end">Средний, ₽</th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var day in daily)
+                    {
+                        <tr>
+                            <th scope="row">@day.Day.ToString("dd.MM", culture)</th>
+                            <td class="text-end">@day.Totals.ForPay.ToString("N2", culture)</td>
+                            <td class="text-end">@(day.Totals.AverageCheck?.ToString("N2", culture) ?? "—")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </template>
         </div>
         <div class="metric-card">
-            <div class="metric-label">Выручка сегодня</div>
-            <div class="metric-value">@Money(todayRevenue)</div>
-            <div class="metric-note">@todaySales.Count продаж, к получению @Money(todayForPay)</div>
+            <div class="metric-label">От WB сегодня</div>
+            <div class="metric-value @(todayTotals.ForPay < 0 ? "low" : "")">@Money(todayTotals.ForPay)</div>
+            <div class="metric-note">Продаж @todayTotals.Sold · возвратов @todayTotals.Returned</div>
         </div>
         <div class="metric-card">
-            <div class="metric-label">Выручка за неделю</div>
-            <div class="metric-value">@Money(weekRevenue)</div>
-            <div class="metric-note">К получению от WB @Money(weekForPay)</div>
+            <div class="metric-label">От WB · 7 дней</div>
+            <div class="metric-value @(weekTotals.ForPay < 0 ? "low" : "")">@Money(weekTotals.ForPay)</div>
+            <div class="metric-note">Продаж @weekTotals.Sold · возвратов @weekTotals.Returned</div>
         </div>
         <div class="metric-card">
-            <div class="metric-label">Заказы сегодня</div>
-            <div class="metric-value">@todayOrders.Count</div>
-            <div class="metric-note">Выкуп @todayBoughtOrders, возврат @todayReturnedOrders · @Money(todayOrders.Sum(o => o.FinishedPrice))</div>
+            <div class="metric-label">Прибыль · 30 дней</div>
+            <div class="metric-value @(monthProfit < 0 ? "low" : "")">@Money(monthProfit)</div>
+            <div class="metric-note metric-detail-lines">
+                <span>От WB @Money(monthTotals.ForPay)</span>
+                <span>Средний чек @(monthTotals.AverageCheck is decimal monthAverage ? Money(monthAverage) : "—")</span>
+                <span>Себестоимость (@monthTotals.NetUnits шт.) −@Money(monthTotals.NetUnits * SaleAmounts.UnitCost)</span>
+                <span>Налог 6% −@Money(monthTotals.Tax)</span>
+                <span>Обслуживание −@Money(SaleAmounts.MonthlyService)</span>
+            </div>
         </div>
     </section>
 
@@ -606,9 +672,9 @@
                     <tr>
                         <th>Фото</th>
                         <th>Артикул</th>
-                        <th>Размер</th>
                         <th>Дата</th>
-                        <th class="text-end">Цена</th>
+                        <th class="text-end">От WB</th>
+                        <th class="text-end">Чистая прибыль</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -617,6 +683,8 @@
                         var isToday = order.Date.Date == today;
                         var hasOrderSale = TryGetOrderSale(order.Srid, out var orderSale);
                         var isOrderReturn = hasOrderSale && IsReturn(orderSale);
+                        var forPay = hasOrderSale ? orderSale.ForPay : order.ForPay;
+                        var profit = SaleAmounts.Profit(forPay, isOrderReturn);
                         <tr class="@(isToday ? "highlight-today" : "")">
                             <td>
                                 @if (!string.IsNullOrEmpty(order.ProductSize?.Product?.Photo))
@@ -624,23 +692,25 @@
                                     <img src="@order.ProductSize.Product.Photo" class="product-img" alt="" />
                                 }
                             </td>
-                            <td class="article">@order.SupplierArticle</td>
-                            <td>@(order.ProductSize?.TechSize ?? order.TechSize)</td>
-                            <td>@order.Date.ToString("dd.MM HH:mm", culture)</td>
+                            <td class="article">
+                                @order.SupplierArticle
+                                <div class="muted size-note">@(order.ProductSize?.TechSize ?? order.TechSize)</div>
+                            </td>
+                            <td class="date-cell">@order.Date.ToString("dd.MM.yy", culture)</td>
                             <td class="text-end">
-                                <div class="@(order.FinishedPrice < 1200 ? "low-price" : "")">@Money(order.FinishedPrice)</div>
+                                @await Html.PartialAsync("_ForPayDetails", (forPay, isOrderReturn, !hasOrderSale))
                                 <div class="order-sale-meta muted">
                                     @if (hasOrderSale)
                                     {
                                         <span class="status-dot @(isOrderReturn ? "status-return" : "status-bought")">@(isOrderReturn ? "возврат" : "выкуп")</span>
-                                        <span class="@(isOrderReturn ? "low-price" : "")">@Money(orderSale.FinishedPrice)</span>
                                     }
                                     else
                                     {
-                                        <span class="status-dot status-wait">ждет</span>
+                                        <span class="status-dot status-wait">прогноз</span>
                                     }
                                 </div>
                             </td>
+                            <td class="text-end profit-cell @(profit < 0 ? "low-price" : "")">@(profit is decimal net ? ExactMoney(net) : "")</td>
                         </tr>
                     }
                     </tbody>
@@ -659,9 +729,9 @@
                     <tr>
                         <th>Фото</th>
                         <th>Артикул</th>
-                        <th>Размер</th>
                         <th>Дата</th>
-                        <th class="text-end">Цена</th>
+                        <th class="text-end">От WB</th>
+                        <th class="text-end">Чистая прибыль</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -669,6 +739,8 @@
                     {
                         var isToday = sale.Date.Date == today;
                         var hasSaleOrder = TryGetSaleOrder(sale.Srid, out var saleOrder);
+                        var isReturn = IsReturn(sale);
+                        var profit = SaleAmounts.Profit(sale.ForPay, isReturn);
                         <tr class="@(isToday ? "highlight-today" : "")">
                             <td>
                                 @if (!string.IsNullOrEmpty(sale.ProductSize?.Product?.Photo))
@@ -676,47 +748,21 @@
                                     <img src="@sale.ProductSize.Product.Photo" class="product-img" alt="" />
                                 }
                             </td>
-                            <td class="article">@sale.SupplierArticle</td>
-                            <td>@(sale.ProductSize?.TechSize ?? sale.TechSize)</td>
-                            <td>
-                                <div>@sale.Date.ToString("dd.MM HH:mm", culture)</div>
+                            <td class="article">
+                                @sale.SupplierArticle
+                                <div class="muted size-note">@(sale.ProductSize?.TechSize ?? sale.TechSize)</div>
+                            </td>
+                            <td class="date-cell">
+                                <div>@sale.Date.ToString("dd.MM.yy", culture)</div>
                                 @if (hasSaleOrder)
                                 {
-                                    <div class="muted">заказ @saleOrder.Date.ToString("dd.MM HH:mm", culture)</div>
+                                    <div class="muted size-note">заказ @saleOrder.Date.ToString("dd.MM.yy", culture)</div>
                                 }
                             </td>
                             <td class="text-end">
-                                @{
-                                    var isReturn = IsReturn(sale);
-                                    decimal? profit = !isReturn && sale.ForPay != 0 ? sale.ForPay - SaleAmounts.UnitCost : null;
-                                }
-                                <button type="button" class="sale-price @(sale.FinishedPrice < 1200 ? "low-price" : "")"
-                                        aria-label="@(Money(sale.FinishedPrice)), разбор цены"
-                                        data-price-details>@Money(sale.FinishedPrice)</button>
-                                <template>
-                                    <dl class="sale-price-breakdown">
-                                        <dt>Цена покупателя</dt><dd>@ExactMoney(sale.FinishedPrice)</dd>
-                                        @if (sale.TotalPrice != 0)
-                                        {
-                                            <dt>Цена до скидок</dt><dd>@ExactMoney(sale.TotalPrice)</dd>
-                                        }
-                                        @if (sale.PriceWithDisc != 0)
-                                        {
-                                            <dt>Цена со скидкой продавца</dt><dd>@ExactMoney(sale.PriceWithDisc)</dd>
-                                        }
-                                        <dt>@(isReturn ? "Перерасчёт WB" : "К получению от WB")</dt>
-                                        <dd>@(sale.ForPay != 0 ? ExactMoney(sale.ForPay) : "Ожидается")</dd>
-                                        @if (!isReturn)
-                                        {
-                                            <dt>Производство</dt><dd>−@ExactMoney(SaleAmounts.Production)</dd>
-                                            <dt>Материалы</dt><dd>−@ExactMoney(SaleAmounts.Materials)</dd>
-                                            <dt>Доставка</dt><dd>−@ExactMoney(SaleAmounts.Delivery)</dd>
-                                            <dt class="sale-profit-label">Расчётная прибыль</dt>
-                                            <dd class="sale-profit-label @(profit < 0 ? "text-danger" : "")">@(profit is decimal amount ? ExactMoney(amount) : "Ожидается")</dd>
-                                        }
-                                    </dl>
-                                </template>
+                                @await Html.PartialAsync("_ForPayDetails", (sale.ForPay, isReturn, false))
                             </td>
+                            <td class="text-end profit-cell @(profit < 0 ? "low-price" : "")">@(profit is decimal net ? ExactMoney(net) : "")</td>
                         </tr>
                     }
                     </tbody>
@@ -728,18 +774,19 @@
     <section class="dashboard-grid">
         <div class="panel">
             <div class="panel-title">
-                <span>Выручка по дням</span>
+                <span>Перечисления WB по дням</span>
                 <small>продажи за 7 дней</small>
             </div>
             <div class="revenue-chart">
                 @foreach (var day in daily)
                 {
-                    var height = maxDailyRevenue <= 0 ? "4%" : BarWidth(day.Revenue, maxDailyRevenue);
+                    var forPay = day.Totals.ForPay;
+                    var height = forPay == 0 ? "0%" : BarWidth(Math.Abs(forPay), maxDailyRevenue);
                     <div class="day-column">
-                        <div class="bar-track" title="@day.Day.ToString("dd.MM", culture): @Money(day.Revenue)">
-                            <div class="bar-fill" style="height: @height"></div>
+                        <div class="bar-track" title="@day.Day.ToString("dd.MM", culture): @ExactMoney(forPay)">
+                            <div class="bar-fill @(forPay < 0 ? "negative" : "")" style="height: @height"></div>
                         </div>
-                        <div class="day-value">@Money(day.Revenue)</div>
+                        <div class="day-value @(forPay < 0 ? "low-price" : "")">@Money(forPay)</div>
                         <div class="day-label">@day.Day.ToString("dd MMM", culture)</div>
                     </div>
                 }
@@ -772,7 +819,7 @@
         <div class="panel">
             <div class="panel-title">
                 <span>Топ артикулов</span>
-                <small>по выручке</small>
+                <small>по сумме от WB</small>
             </div>
             @if (topArticles.Any())
             {
@@ -789,9 +836,9 @@
                         }
                         <div>
                             <div class="article">@item.Article</div>
-                            <div class="muted">@item.Brand · @item.Count продаж · к получению @Money(item.ForPay)</div>
+                            <div class="muted">@item.Brand · @item.Count продаж</div>
                             <div class="thin-track mt-2">
-                                <div class="thin-fill" style="width: @BarWidth(item.Revenue, maxArticleRevenue)"></div>
+                                <div class="thin-fill @(item.Revenue < 0 ? "negative" : "")" style="width: @(item.Revenue == 0 ? "0%" : BarWidth(Math.Abs(item.Revenue), maxArticleRevenue))"></div>
                             </div>
                         </div>
                         <strong>@Money(item.Revenue)</strong>
@@ -817,7 +864,7 @@
                         <span class="bar-row-value">@Money(warehouse.Revenue) · @warehouse.Count шт.</span>
                     </div>
                     <div class="thin-track">
-                        <div class="thin-fill" style="width: @BarWidth(warehouse.Revenue, maxWarehouseRevenue)"></div>
+                        <div class="thin-fill @(warehouse.Revenue < 0 ? "negative" : "")" style="width: @(warehouse.Revenue == 0 ? "0%" : BarWidth(Math.Abs(warehouse.Revenue), maxWarehouseRevenue))"></div>
                     </div>
                 </div>
             }

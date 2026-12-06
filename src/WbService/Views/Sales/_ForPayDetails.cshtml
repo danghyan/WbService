@@ -1,0 +1,26 @@
+@using System.Globalization
+@using WbService.Application.Services
+@model (decimal ForPay, bool IsReturn, bool IsEstimate)
+@{
+    var culture = CultureInfo.GetCultureInfo("ru-RU");
+    string Money(decimal amount) => amount.ToString("N2", culture) + " ₽";
+    var profit = SaleAmounts.Profit(Model.ForPay, Model.IsReturn);
+    var label = Model.IsReturn ? "Перерасчёт WB" : Model.IsEstimate ? "Прогноз от WB" : "К получению от WB";
+    var amount = Model.ForPay == 0 ? "—" : Money(Model.ForPay);
+}
+<button type="button" class="sale-price @(Model.ForPay != 0 && Model.ForPay < SaleAmounts.LowAmount ? "low-price" : "")"
+        aria-label="@label: @amount. Детализация" data-price-details>@amount</button>
+<template>
+    <dl class="sale-price-breakdown">
+        <dt>@label</dt><dd>@amount</dd>
+        @if (profit is decimal net)
+        {
+            <dt>Налог 6%</dt><dd>−@Money(SaleAmounts.Tax(Model.ForPay))</dd>
+            <dt>Производство</dt><dd>−@Money(SaleAmounts.Production)</dd>
+            <dt>Материалы</dt><dd>−@Money(SaleAmounts.Materials)</dd>
+            <dt>Доставка</dt><dd>−@Money(SaleAmounts.Delivery)</dd>
+            <dt class="sale-profit-label">Чистая прибыль</dt>
+            <dd class="sale-profit-label @(net < 0 ? "text-danger" : "")">@Money(net)</dd>
+        }
+    </dl>
+</template>
