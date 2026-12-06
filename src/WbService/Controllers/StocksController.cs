@@ -14,13 +14,7 @@ public sealed class StocksController(AppDbContext db) : Controller
         const int pageSize = 50;
         var syncedAt = await db.WbSyncStates.AsNoTracking().Where(state => state.Name == "Stocks")
             .Select(state => (DateTimeOffset?)state.SyncedAt).SingleOrDefaultAsync(ct);
-        var stocks = db.WbStocks.AsNoTracking().Select(stock => new StockRow(
-            stock.NmId, stock.ChrtId, stock.WarehouseId, stock.WarehouseName,
-            db.Products.Where(product => product.NmId == stock.NmId).OrderBy(product => product.Id)
-                .Select(product => product.VendorCode).FirstOrDefault(),
-            db.ProductSizes.Where(size => size.ChrtID == stock.ChrtId && size.Product.NmId == stock.NmId)
-                .OrderBy(size => size.Id).Select(size => size.TechSize).FirstOrDefault(),
-            stock.Quantity, stock.InWayToClient, stock.InWayFromClient));
+        var stocks = db.WbStocks.AsNoTracking();
 
         q = q?.Trim();
         if (!string.IsNullOrEmpty(q))
@@ -28,14 +22,24 @@ public sealed class StocksController(AppDbContext db) : Controller
             var search = "%" + q.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
             var nmId = long.TryParse(q, out var number) ? number : 0;
             stocks = stocks.Where(stock => stock.NmId == nmId ||
-                EF.Functions.ILike(stock.Article ?? "", search, "\\"));
+                EF.Functions.ILike(db.Products.Where(product => product.NmId == stock.NmId)
+                    .OrderBy(product => product.Id).Select(product => product.VendorCode).FirstOrDefault() ?? "",
+                    search, "\\"));
         }
 
         var count = await stocks.CountAsync(ct);
         var totalPages = Math.Max(1, (int)Math.Ceiling(count / (double)pageSize));
         var page = Math.Clamp(p, 1, totalPages);
         var rows = await stocks.OrderBy(stock => stock.NmId).ThenBy(stock => stock.ChrtId)
-            .ThenBy(stock => stock.WarehouseId).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+            .ThenBy(stock => stock.WarehouseId).Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(stock => new StockRow(
+                stock.NmId, stock.ChrtId, stock.WarehouseId, stock.WarehouseName,
+                db.Products.Where(product => product.NmId == stock.NmId).OrderBy(product => product.Id)
+                    .Select(product => product.VendorCode).FirstOrDefault(),
+                db.ProductSizes.Where(size => size.ChrtID == stock.ChrtId && size.Product.NmId == stock.NmId)
+                    .OrderBy(size => size.Id).Select(size => size.TechSize).FirstOrDefault(),
+                stock.Quantity, stock.InWayToClient, stock.InWayFromClient))
+            .ToListAsync(ct);
 
         return View(new StockPage(rows, q, page, totalPages, count, syncedAt));
     }
