@@ -13,11 +13,11 @@ using WbService.Workers.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//builder.Services.AddAuthentication("MyCookieAuth")
-//    .AddCookie("MyCookieAuth", options =>
-//    {
-//        options.LoginPath = "/Account/Login"; // страница входа
-//    });
+builder.Services.AddAuthentication("MyCookieAuth")
+    .AddCookie("MyCookieAuth", options =>
+    {
+        options.LoginPath = "/Account/Login"; // страница входа
+    });
 
 builder.Services.AddCors(options =>
 {
