@@ -142,13 +142,13 @@ function updateTotals(record, salesBySupply) {
 async function loadHistory() {
     refresh.disabled = true;
     supplyList.replaceChildren();
-    progress.textContent = "Загружаем поставки WB…";
+    progress.textContent = "Читаем поставки из базы…";
     salesStatus.textContent = "";
     let salesBySupply;
     try {
         const supplies = await load(historyPage.dataset.listUrl, message => { progress.textContent = message; });
         if (!supplies.length) {
-            progress.textContent = "В WB пока нет поставок.";
+            progress.textContent = "В базе пока нет поставок. Дождитесь первой фоновой выгрузки.";
             return;
         }
 
@@ -167,7 +167,7 @@ async function loadHistory() {
                 }
                 salesStatus.textContent = rows.length
                     ? "Показаны продажи, которые удалось связать с поставками."
-                    : "В текущей статистике WB нет продаж из базы с номером поставки.";
+                    : "В базе пока нет продаж с номером поставки.";
             })
             .catch(error => { salesStatus.textContent = error.message; });
 
@@ -194,7 +194,6 @@ async function loadHistory() {
                 }
             }
             updateTotals(record, salesBySupply);
-            if (index < records.length - 1) await delay(2000);
         }
         progress.textContent = failed
             ? `Поставок: ${records.length} · состав недоступен для ${failed}`

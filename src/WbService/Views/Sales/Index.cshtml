@@ -21,7 +21,6 @@
 
     var sales = Model.Sales ?? new();
     var orders = Model.Orders ?? new();
-    var todaySales = sales.Where(s => s.Date.Date == today).ToList();
     var weekSales = sales.Where(s => s.Date.Date >= weekDays[0] && s.Date.Date <= today).ToList();
     var weekOrders = orders.Where(o => o.Date.Date >= weekDays[0] && o.Date.Date <= today).ToList();
     var monthSales = sales.Where(s => s.Date.Date >= today.AddDays(-29) && s.Date.Date <= today);
@@ -63,21 +62,34 @@
 
     var weekBoughtOrders = weekOrders.Count(o => TryGetOrderSale(o.Srid, out var sale) && !IsReturn(sale));
     var weekReturnedOrders = weekOrders.Count(o => TryGetOrderSale(o.Srid, out var sale) && IsReturn(sale));
-    var todayTotals = SaleAmounts.Summarize(todaySales);
-    var weekTotals = SaleAmounts.Summarize(weekSales);
+    (int Count, decimal ForPay, decimal? Average) OrderTotals(IEnumerable<Fwb.Core.Entities.Order> period)
+    {
+        var amounts = period.Where(order => order.ForPay > 0).Select(order => order.ForPay).ToList();
+        var total = amounts.Sum();
+        return (amounts.Count, total, amounts.Count == 0 ? null : total / amounts.Count);
+    }
+
+    var todayOrders = weekOrders.Where(order => order.Date.Date == today).ToList();
+    var todayEstimate = OrderTotals(todayOrders);
+    var weekEstimate = OrderTotals(weekOrders);
+    var monthOrderAverage = OrderTotals(orders.Where(order => order.Date.Date >= today.AddDays(-29) && order.Date.Date <= today)).Average;
+    var weekCost = weekEstimate.Count * SaleAmounts.UnitCost;
+    var weekTax = SaleAmounts.Tax(weekEstimate.ForPay);
+    var expectedProfit = weekEstimate.ForPay - weekCost - weekTax;
     var monthTotals = SaleAmounts.Summarize(monthSales);
     var monthProfit = monthTotals.Profit - SaleAmounts.MonthlyService;
-    var avgCheck = weekTotals.AverageCheck;
+    var avgCheck = weekEstimate.Average;
     var isLowAvgCheck = avgCheck < SaleAmounts.LowAmount;
     var daily = weekDays.Select(day => new
     {
         Day = day,
-        Totals = SaleAmounts.Summarize(weekSales.Where(s => s.Date.Date == day)),
+        ForPay = weekSales.Where(s => s.Date.Date == day).Sum(s => s.ForPay),
+        Estimate = OrderTotals(weekOrders.Where(o => o.Date.Date == day)),
         OrdersCount = weekOrders.Count(o => o.Date.Date == day),
         BoughtCount = weekOrders.Count(o => o.Date.Date == day && TryGetOrderSale(o.Srid, out var sale) && !IsReturn(sale)),
         ReturnCount = weekOrders.Count(o => o.Date.Date == day && TryGetOrderSale(o.Srid, out var sale) && IsReturn(sale))
     }).ToList();
-    var maxDailyRevenue = daily.Max(x => Math.Abs(x.Totals.ForPay));
+    var maxDailyRevenue = daily.Max(x => Math.Abs(x.ForPay));
     var maxDailyCount = daily.Max(x => Math.Max(x.BoughtCount, x.OrdersCount));
 
     var topArticles = weekSales
@@ -197,8 +209,22 @@
 
     .metric-detail-lines {
         display: grid;
-        gap: 2px;
-        font-size: .79rem;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 6px;
+        font-size: .75rem;
+        line-height: 1.2;
+        margin: 6px 0 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .metric-detail-lines dt {
+        font-weight: 500;
+    }
+
+    .metric-detail-lines dd {
+        margin: 0;
+        text-align: end;
+        white-space: nowrap;
     }
 
     .metric-label {
@@ -614,7 +640,7 @@
     </div>
     <section class="metric-grid">
         <div class="metric-card">
-            <button type="button" class="metric-trigger" data-price-details="Средний чек по дням">
+            <button type="button" class="metric-trigger" data-price-details="Средний чек заказов по дням">
                 <span class="metric-label">Средний чек · 7 дней</span>
                 <span class="metric-value @(isLowAvgCheck ? "low" : "")">@(avgCheck is decimal average ? Money(average) : "—")</span>
                 <span class="metric-note">Выкуп: @BuyoutText(weekBoughtOrders, weekOrders.Count) · возврат @weekReturnedOrders</span>
@@ -622,15 +648,15 @@
             <template>
                 <table class="table table-sm mb-0 daily-check-table">
                     <thead>
-                        <tr><th scope="col">Дата</th><th scope="col" class="text-end">WB, ₽</th><th scope="col" class="text-end">Средний, ₽</th></tr>
+                        <tr><th scope="col">Дата</th><th scope="col" class="text-end">Прогноз WB, ₽</th><th scope="col" class="text-end">Средний, ₽</th></tr>
                     </thead>
                     <tbody>
                     @foreach (var day in daily)
                     {
                         <tr>
                             <th scope="row">@day.Day.ToString("dd.MM", culture)</th>
-                            <td class="text-end">@day.Totals.ForPay.ToString("N2", culture)</td>
-                            <td class="text-end">@(day.Totals.AverageCheck?.ToString("N2", culture) ?? "—")</td>
+                            <td class="text-end">@day.Estimate.ForPay.ToString("N2", culture)</td>
+                            <td class="text-end">@(day.Estimate.Average?.ToString("N2", culture) ?? "—")</td>
                         </tr>
                     }
                     </tbody>
@@ -638,25 +664,30 @@
             </template>
         </div>
         <div class="metric-card">
-            <div class="metric-label">От WB сегодня</div>
-            <div class="metric-value @(todayTotals.ForPay < 0 ? "low" : "")">@Money(todayTotals.ForPay)</div>
-            <div class="metric-note">Продаж @todayTotals.Sold · возвратов @todayTotals.Returned</div>
+            <div class="metric-label">Ожидается от WB сегодня</div>
+            <div class="metric-value">@Money(todayEstimate.ForPay)</div>
+            <div class="metric-note">Заказов @todayOrders.Count</div>
         </div>
         <div class="metric-card">
-            <div class="metric-label">От WB · 7 дней</div>
-            <div class="metric-value @(weekTotals.ForPay < 0 ? "low" : "")">@Money(weekTotals.ForPay)</div>
-            <div class="metric-note">Продаж @weekTotals.Sold · возвратов @weekTotals.Returned</div>
+            <div class="metric-label">Прибыль ожидаемая · 7 дней</div>
+            <div class="metric-value @(expectedProfit < 0 ? "low" : "")">@Money(expectedProfit)</div>
+            <dl class="metric-note metric-detail-lines">
+                <dt>Заказов в расчёте</dt><dd>@weekEstimate.Count</dd>
+                <dt>От WB</dt><dd>@Money(weekEstimate.ForPay)</dd>
+                <dt>Себестоимость</dt><dd>−@Money(weekCost)</dd>
+                <dt>Налог 6%</dt><dd>−@Money(weekTax)</dd>
+            </dl>
         </div>
         <div class="metric-card">
             <div class="metric-label">Прибыль · 30 дней</div>
             <div class="metric-value @(monthProfit < 0 ? "low" : "")">@Money(monthProfit)</div>
-            <div class="metric-note metric-detail-lines">
-                <span>От WB @Money(monthTotals.ForPay)</span>
-                <span>Средний чек @(monthTotals.AverageCheck is decimal monthAverage ? Money(monthAverage) : "—")</span>
-                <span>Себестоимость (@monthTotals.NetUnits шт.) −@Money(monthTotals.NetUnits * SaleAmounts.UnitCost)</span>
-                <span>Налог 6% −@Money(monthTotals.Tax)</span>
-                <span>Обслуживание −@Money(SaleAmounts.MonthlyService)</span>
-            </div>
+            <dl class="metric-note metric-detail-lines">
+                <dt>От WB</dt><dd>@Money(monthTotals.ForPay)</dd>
+                <dt>Ср. чек заказов</dt><dd>@(monthOrderAverage is decimal monthAverage ? Money(monthAverage) : "—")</dd>
+                <dt>Себест. · @monthTotals.NetUnits шт.</dt><dd>−@Money(monthTotals.NetUnits * SaleAmounts.UnitCost)</dd>
+                <dt>Налог 6%</dt><dd>−@Money(monthTotals.Tax)</dd>
+                <dt>Обслуживание</dt><dd>−@Money(SaleAmounts.MonthlyService)</dd>
+            </dl>
         </div>
     </section>
 
@@ -780,7 +811,7 @@
             <div class="revenue-chart">
                 @foreach (var day in daily)
                 {
-                    var forPay = day.Totals.ForPay;
+                    var forPay = day.ForPay;
                     var height = forPay == 0 ? "0%" : BarWidth(Math.Abs(forPay), maxDailyRevenue);
                     <div class="day-column">
                         <div class="bar-track" title="@day.Day.ToString("dd.MM", culture): @ExactMoney(forPay)">

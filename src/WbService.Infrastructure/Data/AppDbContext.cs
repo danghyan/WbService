@@ -10,6 +10,9 @@ public class AppDbContext : Microsoft.EntityFrameworkCore.DbContext
     public DbSet<Product> Products { get; set; }
     public DbSet<ProductSize> ProductSizes { get; set; }
     public DbSet<Sale> Sales { get; set; }
+    public DbSet<WbStock> WbStocks => Set<WbStock>();
+    public DbSet<WbSupplySnapshot> WbSupplies => Set<WbSupplySnapshot>();
+    public DbSet<WbSyncState> WbSyncStates => Set<WbSyncState>();
     public DbSet<Order> Orders { get; set; }
     public DbSet<Shipment> Shipments => Set<Shipment>();
     public DbSet<Box> Boxes => Set<Box>();
@@ -36,6 +39,23 @@ public class AppDbContext : Microsoft.EntityFrameworkCore.DbContext
 
         modelBuilder.Entity<Order>().ToTable("OperationOrder");
         modelBuilder.Entity<Sale>().ToTable("OperationSale");
+
+        modelBuilder.Entity<WbStock>(entity =>
+        {
+            entity.ToTable("WbStock");
+            entity.HasKey(x => new { x.WarehouseId, x.NmId, x.ChrtId });
+            entity.Property(x => x.Payload).HasColumnType("jsonb");
+        });
+        modelBuilder.Entity<WbSupplySnapshot>(entity =>
+        {
+            entity.ToTable("WbSupplySnapshot");
+            entity.HasKey(x => new { x.IsPreorder, x.WbId });
+            entity.Property(x => x.Header).HasColumnType("jsonb");
+            entity.Property(x => x.Details).HasColumnType("jsonb");
+            entity.Property(x => x.Goods).HasColumnType("jsonb");
+            entity.Property(x => x.Packages).HasColumnType("jsonb");
+        });
+        modelBuilder.Entity<WbSyncState>().ToTable("WbSyncState").HasKey(x => x.Name);
 
         modelBuilder.Entity<Order>()
             .HasOne(o => o.Sale)

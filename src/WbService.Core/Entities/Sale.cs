@@ -29,6 +29,7 @@ namespace Fwb.Core.Entities
 
         [Key]
         public string SaleId { get; set; }                // уникальный ID продажи
+        public long? IncomeId { get; set; }
         public string Sticker { get; set; }
         public string Srid { get; set; }
 

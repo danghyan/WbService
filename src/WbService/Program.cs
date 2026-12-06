@@ -13,11 +13,11 @@ using WbService.Workers.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddAuthentication("MyCookieAuth")
-    .AddCookie("MyCookieAuth", options =>
-    {
-        options.LoginPath = "/Account/Login"; // страница входа
-    });
+//builder.Services.AddAuthentication("MyCookieAuth")
+//    .AddCookie("MyCookieAuth", options =>
+//    {
+//        options.LoginPath = "/Account/Login"; // страница входа
+//    });
 
 builder.Services.AddCors(options =>
 {
@@ -33,8 +33,7 @@ builder.Services.AddAuthorization();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddMemoryCache();
-builder.Services.AddHttpClient<WbSupplyHistoryApi>()
+builder.Services.AddHttpClient<WbSnapshotApi>()
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
 // Swagger
@@ -66,7 +65,6 @@ builder.Services.AddScoped<WbService.Notification.Interfaces.IDbService, DbServi
 
 
 //Hosted
-builder.Services.AddHostedService<WbSyncWorker>();
 builder.Services.AddHostedService<TgWorker>();
 
 // Настройка Kestrel перенесена после конфигурации builder
@@ -74,7 +72,9 @@ var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(int.Parse(port));
-});
+builder.Services.AddHostedService<WbSupplyWorker>();
+builder.Services.AddHostedService<WbStockWorker>();
+builder.Services.AddHostedService<WbSalesWorker>();
 var app = builder.Build();
 
 app.UseCors("Open");
