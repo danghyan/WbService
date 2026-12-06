@@ -72,37 +72,39 @@ var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(int.Parse(port));
-builder.Services.AddHostedService<WbSupplyWorker>();
-builder.Services.AddHostedService<WbStockWorker>();
-builder.Services.AddHostedService<WbSalesWorker>();
-var app = builder.Build();
+    builder.Services.AddHostedService<WbSupplyWorker>();
+    builder.Services.AddHostedService<WbStockWorker>();
+    builder.Services.AddHostedService<WbSalesWorker>();
+    var app = builder.Build();
 
-app.UseCors("Open");
+    app.UseCors("Open");
 
-// Включаем аутентификацию и авторизацию
-app.UseAuthentication();
-app.UseAuthorization();
+    // Включаем аутентификацию и авторизацию
+    app.UseAuthentication();
+    app.UseAuthorization();
 
-// Middlewares
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
-}
+    // Middlewares
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseExceptionHandler("/Home/Error");
+        app.UseHsts();
+    }
 
-//app.UseHttpsRedirection();
-app.UseStaticFiles();
-app.UseRouting();
-app.UseAuthorization();
+    //app.UseHttpsRedirection();
+    app.UseStaticFiles();
+    app.UseRouting();
+    app.UseAuthorization();
 
-// Swagger
-app.UseSwagger();
-app.UseSwaggerUI();
+    // Swagger
+    app.UseSwagger();
+    app.UseSwaggerUI();
 
 
-// Endpoints
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Sales}/{action=Index}/{id?}");
+    // Endpoints
+    app.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Sales}/{action=Index}/{id?}");
 
-app.Run();
+    app.Run();
+});
+
