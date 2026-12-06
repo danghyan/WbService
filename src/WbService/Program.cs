@@ -66,45 +66,36 @@ builder.Services.AddScoped<WbService.Notification.Interfaces.IDbService, DbServi
 
 //Hosted
 builder.Services.AddHostedService<TgWorker>();
+builder.Services.AddHostedService<WbSupplyWorker>();
+builder.Services.AddHostedService<WbStockWorker>();
+builder.Services.AddHostedService<WbSalesWorker>();
 
-// Настройка Kestrel перенесена после конфигурации builder
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-builder.WebHost.ConfigureKestrel(options =>
+if (!int.TryParse(port, out var httpPort) || httpPort is < 1 or > 65535)
 {
-    options.ListenAnyIP(int.Parse(port));
-    builder.Services.AddHostedService<WbSupplyWorker>();
-    builder.Services.AddHostedService<WbStockWorker>();
-    builder.Services.AddHostedService<WbSalesWorker>();
-    var app = builder.Build();
+    throw new InvalidOperationException("PORT must be an integer between 1 and 65535.");
+}
+builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(httpPort));
 
-    app.UseCors("Open");
+var app = builder.Build();
 
-    // Включаем аутентификацию и авторизацию
-    app.UseAuthentication();
-    app.UseAuthorization();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
 
-    // Middlewares
-    if (!app.Environment.IsDevelopment())
-    {
-        app.UseExceptionHandler("/Home/Error");
-        app.UseHsts();
-    }
+app.UseStaticFiles();
+app.UseRouting();
+app.UseCors("Open");
+app.UseAuthentication();
+app.UseAuthorization();
 
-    //app.UseHttpsRedirection();
-    app.UseStaticFiles();
-    app.UseRouting();
-    app.UseAuthorization();
+app.UseSwagger();
+app.UseSwaggerUI();
 
-    // Swagger
-    app.UseSwagger();
-    app.UseSwaggerUI();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Sales}/{action=Index}/{id?}");
 
-
-    // Endpoints
-    app.MapControllerRoute(
-        name: "default",
-        pattern: "{controller=Sales}/{action=Index}/{id?}");
-
-    app.Run();
-});
-
+app.Run();
