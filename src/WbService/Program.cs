@@ -67,6 +67,7 @@ builder.Services.AddScoped<WbService.Notification.Interfaces.IDbService, DbServi
 //Hosted
 builder.Services.AddHostedService<TgWorker>();
 builder.Services.AddHostedService<WbSupplyWorker>();
+builder.Services.AddSingleton<WbStockSyncStatus>();
 builder.Services.AddHostedService<WbStockWorker>();
 builder.Services.AddHostedService<WbSalesWorker>();
 

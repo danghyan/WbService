@@ -19,9 +19,28 @@
         </form>
     </div>
 
+    @if (!Model.SyncEnabled)
+    {
+        <p class="text-muted small" role="status">Выгрузка отключена. Для запуска задайте <code>WbSync__Enabled=true</code> и перезапустите приложение.</p>
+    }
+    else if (!Model.HasToken)
+    {
+        <p class="text-danger small" role="status">Для выгрузки нужен <code>WbAnalyticsToken</code> или <code>WbToken</code> с доступом к категории «Аналитика».</p>
+    }
+    else
+    {
+        <p class="text-muted small" role="status">
+            @Model.Sync.Message
+            @if (Model.Sync.NextAttempt is { } next)
+            {
+                <span>Следующая попытка @next.ToOffset(TimeSpan.FromHours(3)).ToString("dd.MM HH:mm") МСК.</span>
+            }
+        </p>
+    }
+
     @if (Model.SyncedAt is null)
     {
-        <p class="text-muted">Остатки появятся после первой фоновой выгрузки.</p>
+        <p class="text-muted">В базе ещё нет успешно загруженных остатков.</p>
     }
     else if (Model.Rows.Count == 0)
     {

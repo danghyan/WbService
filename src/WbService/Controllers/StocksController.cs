@@ -2,11 +2,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WbService.Infrastructure.Data;
+using WbService.Workers;
 
 namespace WbService.Web.Controllers;
 
 [Authorize]
-public sealed class StocksController(AppDbContext db) : Controller
+public sealed class StocksController(AppDbContext db, IConfiguration configuration, WbStockSyncStatus status) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(string? q, int p, CancellationToken ct)
@@ -41,12 +42,15 @@ public sealed class StocksController(AppDbContext db) : Controller
                 stock.Quantity, stock.InWayToClient, stock.InWayFromClient))
             .ToListAsync(ct);
 
-        return View(new StockPage(rows, q, page, totalPages, count, syncedAt));
+        var syncEnabled = configuration.GetValue<bool>("WbSync:Enabled");
+        var hasToken = !string.IsNullOrWhiteSpace(configuration["WbAnalyticsToken"]) ||
+            !string.IsNullOrWhiteSpace(configuration["WbToken"]);
+        return View(new StockPage(rows, q, page, totalPages, count, syncedAt, syncEnabled, hasToken, status.Current));
     }
 
     public sealed record StockRow(long NmId, long ChrtId, long WarehouseId, string? Warehouse,
         string? Article, string? Size, int Quantity, int ToClient, int FromClient);
 
     public sealed record StockPage(IReadOnlyList<StockRow> Rows, string? Search, int Page, int TotalPages,
-        int Count, DateTimeOffset? SyncedAt);
+        int Count, DateTimeOffset? SyncedAt, bool SyncEnabled, bool HasToken, WbStockSyncStatus.Attempt Sync);
 }

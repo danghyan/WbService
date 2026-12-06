@@ -13,7 +13,8 @@ using WbService.Infrastructure.Services;
 namespace WbService.Workers;
 
 public abstract class WbSnapshotWorker(
-    IServiceScopeFactory scopes, IConfiguration configuration, ILogger logger, string name, int defaultMinutes)
+    IServiceScopeFactory scopes, IConfiguration configuration, ILogger logger, string name, int defaultMinutes,
+    WbStockSyncStatus? stockStatus = null)
     : BackgroundService
 {
     protected IConfiguration Configuration => configuration;
@@ -28,6 +29,8 @@ public abstract class WbSnapshotWorker(
         while (!stoppingToken.IsCancellationRequested)
         {
             var delay = TimeSpan.FromMinutes(minutes);
+            var status = "Выгрузка завершена.";
+            stockStatus?.Update("Загружаем остатки из WB…");
             try
             {
                 await using var scope = scopes.CreateAsyncScope();
@@ -47,6 +50,10 @@ public abstract class WbSnapshotWorker(
                             await LockAsync(db, acquire: false, CancellationToken.None);
                         }
                     }
+                    else
+                    {
+                        status = "Выгрузку выполняет другой экземпляр приложения.";
+                    }
                 }
                 finally
                 {
@@ -60,12 +67,27 @@ public abstract class WbSnapshotWorker(
             catch (WbRateLimitException exception)
             {
                 delay = TimeSpan.FromSeconds(Math.Max(5, exception.RetryAfterSeconds + 1L));
+                status = "WB ограничил частоту запросов (429).";
                 logger.LogWarning("WB {Job}: retry in {Seconds}s", name, delay.TotalSeconds);
+            }
+            catch (HttpRequestException exception) when (stockStatus is not null)
+            {
+                status = exception.StatusCode switch
+                {
+                    HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
+                        $"WB отклонил запрос ({(int)exception.StatusCode}). Проверьте токен категории «Аналитика».",
+                    HttpStatusCode.PaymentRequired => "WB сообщил, что для запроса требуется оплата (402).",
+                    { } code => $"WB вернул ошибку ({(int)code}).",
+                    _ => "Не удалось подключиться к WB."
+                };
+                logger.LogError(exception, "WB {Job}: synchronization failed", name);
             }
             catch (Exception exception)
             {
+                status = "Выгрузка не завершилась. Подробности в журнале приложения: WB Stocks.";
                 logger.LogError(exception, "WB {Job}: synchronization failed", name);
             }
+            stockStatus?.Update(status, DateTimeOffset.UtcNow.Add(delay));
             await Task.Delay(delay, stoppingToken);
         }
     }
@@ -106,8 +128,8 @@ public abstract class WbSnapshotWorker(
     protected abstract Task ImportAsync(AppDbContext db, WbSnapshotApi api, CancellationToken ct);
 }
 
-public sealed class WbStockWorker(IServiceScopeFactory scopes, IConfiguration config, ILogger<WbStockWorker> logger)
-    : WbSnapshotWorker(scopes, config, logger, "Stocks", 30)
+public sealed class WbStockWorker(IServiceScopeFactory scopes, IConfiguration config, ILogger<WbStockWorker> logger,
+    WbStockSyncStatus status) : WbSnapshotWorker(scopes, config, logger, "Stocks", 30, status)
 {
     protected override async Task ImportAsync(AppDbContext db, WbSnapshotApi api, CancellationToken ct)
     {
