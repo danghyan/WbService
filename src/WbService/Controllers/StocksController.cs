@@ -42,7 +42,7 @@ public sealed class StocksController(AppDbContext db, IConfiguration configurati
                 stock.Quantity, stock.InWayToClient, stock.InWayFromClient))
             .ToListAsync(ct);
 
-        var syncEnabled = configuration.GetValue<bool>("WbSync:Enabled");
+        var syncEnabled = configuration.GetValue<bool>("WbSyncEnabled");
         var hasToken = !string.IsNullOrWhiteSpace(configuration["WbAnalyticsToken"]) ||
             !string.IsNullOrWhiteSpace(configuration["WbToken"]);
         return View(new StockPage(rows, q, page, totalPages, count, syncedAt, syncEnabled, hasToken, status.Current));
